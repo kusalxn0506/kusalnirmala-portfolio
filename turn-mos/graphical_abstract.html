@@ -317,9 +317,9 @@
              =============================================================== -->
         <section class="lg:col-span-5 zone-card rounded-xl p-3.5 flex flex-col justify-between gap-3">
           <div>
-            <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center justify-between gap-2 mb-2">
               <span class="text-[10.5px] font-mono font-extrabold uppercase tracking-wider text-sky-700 dark:text-sky-400">3. Two-Continent Generalization &amp; Mixed-Effects LMM</span>
-              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-500/15 text-sky-800 dark:text-sky-300 font-bold">FROZEN ZERO-SHOT</span>
+              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-500/15 text-sky-800 dark:text-sky-300 font-bold shrink-0 whitespace-nowrap">FROZEN ZERO-SHOT</span>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -408,25 +408,6 @@
     </div>
   </article>
 
-  <!-- =====================================================================
-       BELOW-SLIDE UTILITY: COPY-READY v2.1 IEEE CONFERENCE ABSTRACT (NO-PRINT)
-       ===================================================================== -->
-  <section class="no-print max-w-[1400px] mx-auto mt-6">
-    <div class="slide-frame rounded-2xl p-5">
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
-        <div>
-          <span class="text-[10.5px] font-mono font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Camera-Ready Manuscript Text (v2.1 Verified)</span>
-          <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">IEEE Conference Paper Abstract (~270 words, Strictly Causal Hof Outer-Lateral Metrics)</h2>
-        </div>
-        <div class="flex items-center gap-2">
-          <button onclick="copyAbstract('plain')" id="btnCopyPlain" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 dark:bg-emerald-500 text-white dark:text-slate-950 hover:opacity-90 transition">Copy Plain Text</button>
-          <button onclick="copyAbstract('latex')" id="btnCopyLatex" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-700 transition">Copy IEEE LaTeX</button>
-        </div>
-      </div>
-      <p id="ieeeAbstractText" class="text-xs sm:text-sm leading-relaxed text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl p-4"></p>
-    </div>
-  </section>
-
   <!-- DATA & INLINE SVG RENDERING ENGINE -->
   <script>
     const GA_DATA = {
@@ -481,13 +462,6 @@
         ],
       },
     };
-
-    const ABSTRACT_PLAIN =
-      'Markerless 3D assessment of Parkinsonian turning relies on dynamic stability metrics such as the Extrapolated Center of Mass (XCoM) and Classical Hof outer-lateral Margin of Stability (MoS_ML), which scale directly with Center-of-Mass velocity. During sharp pivots, self-occlusion induces contralateral limb-swaps that inject 22–48 cm/s velocity spikes—collapsing subject-level turning stability rankings (Spearman rho = 0.25–0.35) and erasing genuine mixed-effects clinical findings across cohorts. We present a strictly causal, frame-by-frame Two-Stage Pelvis-Local Turn-Aware Interacting Multiple Model tracker (TurnIMMOnlineTracker) featuring a confidence-free anatomical/contralateral Tier-2 Anti-Swap Gate, bone-length arc coasting, causal torsion-aligned upper-body Kalman filtering, and vectorized M = 500 Monte Carlo Soft-BoS propagation with regime-conditional split conformal abstention. Bit-exact causality invariance (0.0 max diff under +99 m future perturbation) is verified alongside single-core CPU streaming execution at 1.10 ms/frame (907 Hz; 30.2x real-time at 30 Hz). Across 1,154 turning bouts and 84 unique subjects from two continents in CARE-PD—KUL-DT-T (Belgium; 593 turns, 27 subjects, 100/33.3 Hz) and zero-shot frozen Emory E-LC (USA; 561 glitch-free bouts, 57 subjects, 120/30.0 Hz)—Turn-IMM cuts turning MoS_ML MAE by 66–70% versus World CV-Kalman (1.59 vs. 5.38 cm on KUL-DT-T; 2.67 vs. 7.77 cm on E-LC) and outperforms a Gated+Damped World CV baseline (5.08 / 7.40 cm) under 15 mm AR(1) pose noise (3.99 vs. 6.74 cm), virtual fixed-camera 3D ray-cast self-occlusion (3.52 vs. 5.08 cm), overconfident smooth/hard limb-swaps at flat conf = 0.95 (1.78 / 1.37 vs. 5.58 / 7.31 cm), 10° AR(1) pelvis-yaw jitter (2.20 vs. 5.80 cm), and combined conf = 0.95 + 10° yaw stress (2.34 vs. 5.95 cm). In subject-clustered Linear Mixed-Effects Models (including Mundlak within-between decomposition across the 17 paired E-LC subjects), World CV-Kalman erases both ground-truth Freezer vs. Non-Freezer (KUL-DT-T p = 0.112 vs. true p = 0.0107) and Levodopa OFF vs. ON (E-LC Full/Paired-17 p = 0.076 / 0.103 vs. true p = 6.65e-4 / 0.0043; individual drug-response rho = -0.039) effects, whereas Turn-IMM preserves both (p = 0.0095 and p = 2.95e-5 / 2.37e-4; subject rho = 0.966 / 0.963; drug-response rho = 0.907) while conformal abstention slashes silent sign-flips from 1.70% to 0.03% (AUROC 0.974, AUPRC 0.366, 21.6x lift) on KUL-DT-T and from 0.30% to 0.00% (AUROC 0.996, AUPRC 0.278, 92.1x lift) on E-LC.';
-
-    const ABSTRACT_LATEX = `\\begin{abstract}
-Markerless 3D assessment of Parkinsonian turning relies on dynamic stability metrics such as the Extrapolated Center of Mass (XCoM) and Classical Hof outer-lateral Margin of Stability ($\\mathrm{MoS}_{\\mathrm{ML}}$), which scale directly with Center-of-Mass velocity. During sharp pivots, self-occlusion induces contralateral limb-swaps that inject $22\\text{--}48$~cm/s velocity spikes---collapsing subject-level turning stability rankings ($\\rho = 0.25\\text{--}0.35$) and erasing genuine mixed-effects clinical findings across cohorts. We present a strictly causal, frame-by-frame Two-Stage Pelvis-Local Turn-Aware Interacting Multiple Model tracker (\\texttt{TurnIMMOnlineTracker}) featuring a confidence-free anatomical/contralateral Tier-2 Anti-Swap Gate, bone-length arc coasting, causal torsion-aligned upper-body Kalman filtering, and vectorized $M=500$ Monte Carlo Soft-BoS propagation with regime-conditional split conformal abstention. Bit-exact causality invariance ($0.0$ max difference under $+99$~m future perturbation) is verified alongside single-core CPU streaming execution at $1.10$~ms/frame ($907$~Hz; $30.2\\times$ real-time at $30$~Hz). Across $1{,}154$ turning bouts and $84$ unique subjects from two continents in CARE-PD---KUL-DT-T (Belgium; $593$ turns, $27$ subjects, $100/33.3$~Hz) and zero-shot frozen Emory E-LC (USA; $561$ glitch-free bouts, $57$ subjects, $120/30.0$~Hz)---Turn-IMM reduces turning $\\mathrm{MoS}_{\\mathrm{ML}}$ MAE by $66\\text{--}70\\%$ versus World CV-Kalman ($1.59$ vs.~$5.38$~cm on KUL-DT-T; $2.67$ vs.~$7.77$~cm on E-LC) and outperforms a Gated+Damped World CV baseline ($5.08/7.40$~cm) under $15$~mm AR(1) pose noise ($3.99$ vs.~$6.74$~cm), virtual fixed-camera 3D ray-cast self-occlusion ($3.52$ vs.~$5.08$~cm), overconfident smooth/hard limb-swaps at flat $\\mathrm{conf}=0.95$ ($1.78/1.37$ vs.~$5.58/7.31$~cm), $10^\\circ$ AR(1) pelvis-yaw jitter ($2.20$ vs.~$5.80$~cm), and combined $\\mathrm{conf}=0.95 + 10^\\circ$ yaw stress ($2.34$ vs.~$5.95$~cm). In subject-clustered Linear Mixed-Effects Models (including Mundlak within--between decomposition across the $17$ paired E-LC subjects), World CV-Kalman erases both ground-truth Freezer vs.~Non-Freezer ($p=0.112$ vs.~$p=0.0107$) and Levodopa OFF vs.~ON (Full/Paired-17 $p=0.076/0.103$ vs.~$p=6.65\\times 10^{-4}/0.0043$; drug-response $\\Delta\\rho=-0.039$) effects, whereas Turn-IMM preserves both ($p=0.0095$ and $p=2.95\\times 10^{-5}/2.37\\times 10^{-4}$; subject $\\rho=0.966/0.963$; $\\Delta\\rho=0.907$) while conformal abstention cuts silent sign-flips from $1.70\\%$ to $0.03\\%$ ($\\mathrm{AUROC}=0.974$, $\\mathrm{AUPRC}=0.366$, $21.6\\times$ lift) on KUL-DT-T and from $0.30\\%$ to $0.00\\%$ ($\\mathrm{AUROC}=0.996$, $\\mathrm{AUPRC}=0.278$, $92.1\\times$ lift) on E-LC.
-\\end{abstract}`;
 
     let currentRate = 'high';
     const NS = 'http://www.w3.org/2000/svg';
@@ -824,35 +798,7 @@ Markerless 3D assessment of Parkinsonian turning relies on dynamic stability met
       });
     }
 
-    function copyAbstract(fmt) {
-      const txt = fmt === 'latex' ? ABSTRACT_LATEX : ABSTRACT_PLAIN;
-      const onCopied = () => {
-        const id = fmt === 'latex' ? 'btnCopyLatex' : 'btnCopyPlain';
-        const btn = document.getElementById(id);
-        const orig = btn.textContent;
-        btn.textContent = 'Copied!';
-        setTimeout(() => (btn.textContent = orig), 1600);
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt).then(onCopied).catch(() => fallbackCopy(txt, onCopied));
-      } else {
-        fallbackCopy(txt, onCopied);
-      }
-    }
-    function fallbackCopy(txt, cb) {
-      const ta = document.createElement('textarea');
-      ta.value = txt;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      cb();
-    }
-
     window.addEventListener('DOMContentLoaded', () => {
-      document.getElementById('ieeeAbstractText').textContent = ABSTRACT_PLAIN;
       let saved = 'light';
       try {
         const s = localStorage.getItem('turn_imm_theme');
