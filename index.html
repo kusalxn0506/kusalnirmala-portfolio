@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Kusal Nirmala — AI Researcher &amp; ML Engineer in training</title>
-<meta name="description" content="Portfolio of Kusal Nirmala — BSc (Hons) AI undergraduate, Shotokan karateka, and creator of the KaratePose_AI research project.">
+<meta name="description" content="Portfolio of Kusal Nirmala — BSc (Hons) AI undergraduate, Shotokan karateka, and researcher in strictly causal probabilistic biomechanics (Turn-IMM) and martial arts pose estimation (KaratePose_AI).">
 <meta name="theme-color" content="#17140f">
 
 <!-- Favicon -->
@@ -15,17 +15,17 @@
 <!-- Open Graph -->
 <meta property="og:type" content="website">
 <meta property="og:title" content="Kusal Nirmala — AI Researcher & ML Engineer in training">
-<meta property="og:description" content="BSc (Hons) AI undergraduate, Shotokan karateka, and creator of the KaratePose_AI research project.">
-<meta property="og:image" content="https://kusalnirmala.dev/assets/og-image.png">
+<meta property="og:description" content="BSc (Hons) AI undergraduate, Shotokan karateka, and researcher in probabilistic clinical biomechanics (Turn-IMM) and martial arts computer vision (KaratePose_AI).">
+<meta property="og:image" content="https://kusalnirmala.pages.dev/assets/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:url" content="https://kusalnirmala.dev">
+<meta property="og:url" content="https://kusalnirmala.pages.dev">
 
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Kusal Nirmala — AI Researcher & ML Engineer in training">
-<meta name="twitter:description" content="BSc (Hons) AI undergraduate, Shotokan karateka, and creator of the KaratePose_AI research project.">
-<meta name="twitter:image" content="https://kusalnirmala.dev/assets/og-image.png">
+<meta name="twitter:description" content="BSc (Hons) AI undergraduate, Shotokan karateka, and researcher in probabilistic clinical biomechanics (Turn-IMM) and martial arts computer vision (KaratePose_AI).">
+<meta name="twitter:image" content="https://kusalnirmala.pages.dev/assets/og-image.png">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -69,6 +69,8 @@
     letter-spacing:-0.01em;
   }
   p{ margin:0; }
+  code{ font-family:'IBM Plex Mono', monospace; font-size:0.88em; color:var(--paper); }
+  sub, sup{ line-height:0; font-size:72%; }
   strong{ color:var(--paper); font-weight:600; }
   a{ color:inherit; text-decoration:none; }
   ul{ margin:0; padding:0; list-style:none; }
@@ -532,6 +534,43 @@
     padding:6px 12px;
     border-radius:2px;
   }
+  .badge-done{
+    background:transparent;
+    color:var(--gold-bright);
+    border:1px solid var(--gold);
+  }
+  .research-divider{
+    margin:88px 0;
+    border:0;
+    border-top:1px solid var(--line);
+  }
+  .research-stats{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    gap:14px 24px;
+    margin-top:26px;
+    padding-top:20px;
+    border-top:1px solid var(--line);
+  }
+  .research-stats .rstat{ display:flex; flex-direction:column; gap:3px; }
+  .research-stats .k{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--gold-bright);
+  }
+  .research-stats .v{ font-size:14px; color:var(--paper); font-weight:600; }
+  .research-figure-frame{
+    background:#faf6ee;
+    border:1px solid var(--line-strong);
+    border-radius:3px;
+    padding:10px;
+    overflow:hidden;
+    transition:border-color .3s var(--ease), transform .3s var(--ease);
+  }
+  .research-figure-frame:hover{ border-color:var(--gold-bright); transform:translateY(-2px); }
+  .research-figure-frame img{ width:100%; height:auto; display:block; border-radius:2px; }
   .research-text h2{ margin-top:14px; font-size:clamp(2rem,4vw,2.8rem); color:var(--paper); }
   .research-text p{
     margin-top:22px;
@@ -890,9 +929,9 @@
   "@context": "https://schema.org",
   "@type": "Person",
   "name": "Kusal Nirmala",
-  "url": "https://kusalnirmala.dev",
+  "url": "https://kusalnirmala.pages.dev",
   "jobTitle": "AI Researcher & Machine Learning Engineer",
-  "description": "BSc (Hons) Artificial Intelligence undergraduate, Shotokan karateka, and creator of the KaratePose_AI research project.",
+  "description": "BSc (Hons) Artificial Intelligence undergraduate, Shotokan karateka, and researcher in strictly causal probabilistic biomechanics (Turn-IMM) and martial arts pose estimation (KaratePose_AI).",
   "sameAs": [
     "https://github.com/kusalxn0506",
     "https://www.linkedin.com/in/kusalnirmala"
@@ -908,6 +947,9 @@
     "Machine Learning",
     "Computer Vision",
     "Human Pose Estimation",
+    "Clinical Biomechanics",
+    "Kalman Filtering",
+    "Uncertainty Quantification",
     "Software Engineering",
     "Shotokan Karate"
   ]
@@ -951,7 +993,7 @@
         <div class="hero-role"><span id="typewriter"></span><span class="cursor"></span></div>
         <p class="hero-tagline">I study the shapes patterns take — in a dataset, in a kata, in a well-built sentence.</p>
         <div class="hero-cta">
-          <a href="karatepose-ai.html" class="btn btn-primary">See KaratePose_AI</a>
+          <a href="#research" class="btn btn-primary">Explore Research</a>
           <a href="#contact" class="btn btn-ghost">Get in touch</a>
         </div>
       </div>
@@ -982,7 +1024,7 @@
           <div class="note-list">
             <div class="note-item"><span class="k">Studying</span><span class="v">AI &amp; Software Engineering</span></div>
             <div class="note-item"><span class="k">Practising</span><span class="v">Shotokan Karate — Black Belt</span></div>
-            <div class="note-item"><span class="k">Building</span><span class="v">KaratePose_AI</span></div>
+            <div class="note-item"><span class="k">Building</span><span class="v">Turn-IMM Biomechanics &amp; KaratePose_AI</span></div>
             <div class="note-item"><span class="k">Led</span><span class="v">Team Hades — 2nd Runner-up, SLIOT</span></div>
             <div class="note-item"><span class="k">Reading</span><span class="v">Fyodor Dostoevsky</span></div>
             <div class="note-item"><span class="k">Playing</span><span class="v">Guitar</span></div>
@@ -1024,7 +1066,7 @@
           <div class="tl-index">03</div>
           <div class="tl-content">
             <h3>BSc (Hons) Artificial Intelligence</h3>
-            <p class="tl-meta">University of Plymouth, delivered at NSBM Green University. Currently in progress, with a research focus that led to KaratePose_AI.</p>
+            <p class="tl-meta">University of Plymouth, delivered at NSBM Green University. Currently in progress, with an applied research focus spanning probabilistic clinical biomechanics (Turn-IMM) and martial arts computer vision (KaratePose_AI).</p>
             <span class="tl-tag">In progress</span>
           </div>
         </div>
@@ -1047,9 +1089,41 @@
   <!-- RESEARCH -->
   <section class="section research" id="research">
     <div class="wrap">
+      <!-- RESEARCH 01: FLAGSHIP COMPLETED STUDY -->
       <div class="research-grid">
         <div class="research-text reveal">
-          <span class="eyebrow">Current Research</span>
+          <span class="eyebrow">Featured Research · 01</span>
+          <h2>From Occluded Joints to Uncertain Stability</h2>
+          <span class="badge badge-done">Completed · Two-Continent Study · MIT</span>
+          <p>Standard 3D pose benchmarks judge trackers by spatial joint error (MPJPE), yet dynamic turning balance scales directly with <strong>Center of Mass velocity</strong>. Across <strong>1,154 Parkinsonian turning bouts and 84 subjects across two continents</strong> (Belgium <code>KUL-DT-T</code> &amp; USA <code>E-LC</code>), mid-turn self-occlusion injects contralateral limb-swaps that collapse patient rankings and <strong>erase real mixed-effects clinical findings on both continents</strong>.</p>
+          <p>I built a <strong>100% strictly causal Turn-Aware IMM + M=500 Monte Carlo Soft-BoS + Split Conformal</strong> engine (<code>0.0</code> future leakage, <code>1.10 ms/frame</code> / <code>907 Hz</code> on 1 CPU core) that cuts turning MoS<sub>ML</sub> error by <strong>60–70%</strong>, preserves clinical &amp; paired drug-response inference (<code>ρ = 0.966</code>, paired <code>Δρ = +0.907</code>), and drives silent sign-flips down to <strong>0.00%–0.07%</strong>.</p>
+          <div class="research-stats">
+            <div class="rstat"><span class="k">Two-Continent Scale</span><span class="v">1,154 Turns · 84 Subjects</span></div>
+            <div class="rstat"><span class="k">Hof <span style="text-transform:none;">MoS<sub>ML</sub></span> Error</span><span class="v">1.59 / 2.67 cm (−66% to −70%)</span></div>
+            <div class="rstat"><span class="k">1-Core Edge Speed</span><span class="v">1.10 ms/fr (907 Hz) · 0.0 Leak</span></div>
+            <div class="rstat"><span class="k">Clinical Retention</span><span class="v">LMM Preserved · 0.00%–0.07% Flips</span></div>
+          </div>
+          <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:28px;">
+            <a href="turn-mos/index.html" class="btn btn-primary">Interactive Showcase ↗</a>
+            <a href="turn-mos/figures.html" class="btn btn-ghost">5 Real 300 DPI Plots →</a>
+            <a href="turn-mos/graphical_abstract.html" class="btn btn-ghost">1-Slide Abstract</a>
+            <a href="https://github.com/kusalxn0506/turn-mos-probabilistic-pd" target="_blank" rel="noopener" class="btn btn-ghost">GitHub ↗</a>
+          </div>
+        </div>
+        <div class="research-visual reveal">
+          <div class="research-figure-frame" data-zoomable data-caption="Figure 1 — Strictly Causal Conformal Hof Outer-Lateral MoS_ML (Subject P008): Turn-IMM (green) preserves stability across a 0.50 s mid-pivot limb-swap while World CV-Kalman (dotted orange) plunges 20+ cm off ground truth.">
+            <img src="turn-mos/assets/mc_probabilistic_mos.png" loading="lazy" alt="Strictly causal conformal Hof outer-lateral Margin of Stability trajectory comparing Turn-IMM against World CV-Kalman across a 0.50 s mid-pivot limb-swap">
+          </div>
+          <p class="visual-caption">01 — Real 300 DPI output (Subject P008, 0.50 s mid-pivot limb-swap). Turn-IMM (green) vs. World CV-Kalman (dotted orange). Click to inspect fullscreen, or open the 5-plot gallery.</p>
+        </div>
+      </div>
+
+      <hr class="research-divider">
+
+      <!-- RESEARCH 02: KARATEPOSE_AI -->
+      <div class="research-grid">
+        <div class="research-text reveal">
+          <span class="eyebrow">Ongoing Research · 02</span>
           <h2>KaratePose_AI</h2>
           <span class="badge">In progress · Computer Vision</span>
           <p>This is where my two disciplines meet. KaratePose_AI applies pose estimation and computer vision to karate technique — tracking joints and stances through video to analyse form, and eventually help correct it. It's early-stage work, built on years of Shotokan training and a still-developing AI education, more than it is a finished result.</p>
@@ -1237,7 +1311,7 @@
               <div class="tl-content">
                 <h3>IT Team Member</h3>
                 <p class="tl-meta">Leo District 306D5 — Leo Year 2026/27</p>
-                <span class="tl-tag">Incoming</span>
+                <span class="tl-tag">Active</span>
               </div>
             </div>
           </div>
@@ -1288,6 +1362,10 @@
             <span class="chip">Deep Learning</span>
             <span class="chip">Computer Vision</span>
             <span class="chip">Pose Estimation</span>
+            <span class="chip">Kalman / IMM Filtering</span>
+            <span class="chip">Uncertainty Quantification</span>
+            <span class="chip">Conformal Prediction</span>
+            <span class="chip">Clinical Biomechanics</span>
           </div>
         </div>
         <div class="craft-cat">
@@ -1372,6 +1450,8 @@
           <span class="k">Elsewhere</span>
           <a href="https://github.com/kusalxn0506" target="_blank" rel="noopener">GitHub <span>↗</span></a>
           <a href="https://www.linkedin.com/in/kusalnirmala" target="_blank" rel="noopener">LinkedIn <span>↗</span></a>
+          <a href="turn-mos/index.html">Turn-IMM Biomechanics Showcase <span>↗</span></a>
+          <a href="turn-mos/figures.html">Turn-IMM 300 DPI Figures <span>↗</span></a>
           <a href="karatepose-ai.html">KaratePose_AI Proposal <span>↗</span></a>
           <a href="karatepose-infographic.html">KaratePose Infographic <span>↗</span></a>
         </div>
