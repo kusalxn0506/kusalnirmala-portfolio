@@ -1,5 +1,10 @@
 
+# OS files
+.DS_Store
+
 # Standalone repositories
 pechakucha-live-voting/
 realtime-audience-voting/
+# Editable CV drafts (keep PDF public, keep .docx local)
 *.backup.docx
+assets/*.docx
