@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1-Slide Graphical Abstract — From Occluded Joints to Uncertain Stability | Kusal Nirmala</title>
+  <meta name="description" content="One-slide widescreen graphical abstract summarizing strictly causal Turn-IMM probabilistic biomechanics across 1,154 Parkinsonian turns on two continents." />
+  <meta name="theme-color" content="#050811" />
+  <link rel="icon" href="../assets/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" href="../assets/favicon.png" />
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="1-Slide Graphical Abstract — Turn-IMM Probabilistic Biomechanics" />
+  <meta property="og:description" content="One-slide visual summary of strictly causal Turn-IMM + Monte Carlo Conformal Biomechanics across 1,154 turns on two continents." />
+  <meta property="og:url" content="https://kusalnirmala.pages.dev/turn-mos/graphical_abstract.html" />
+  <meta property="og:image" content="https://kusalnirmala.pages.dev/turn-mos/assets/mc_probabilistic_mos.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://kusalnirmala.pages.dev/turn-mos/assets/mc_probabilistic_mos.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --page-bg: #eef2f7;
+      --slide-bg: #ffffff;
+      --slide-border: #cbd5e1;
+      --panel-bg: #f8fafc;
+      --panel-border: #e2e8f0;
+      --sub-bg: #ffffff;
+      --ink-1: #0f172a;
+      --ink-2: #334155;
+      --ink-3: #64748b;
+    }
+
+    html.dark {
+      --page-bg: #050811;
+      --slide-bg: #090e1c;
+      --slide-border: rgba(148, 163, 184, 0.2);
+      --panel-bg: rgba(15, 23, 42, 0.78);
+      --panel-border: rgba(148, 163, 184, 0.16);
+      --sub-bg: rgba(7, 11, 23, 0.88);
+      --ink-1: #f8fafc;
+      --ink-2: #cbd5e1;
+      --ink-3: #94a3b8;
+    }
+
+    body {
+      background-color: var(--page-bg);
+      color: var(--ink-1);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+
+    .slide-frame {
+      background-color: var(--slide-bg);
+      border: 1px solid var(--slide-border);
+      box-shadow: 0 24px 60px -24px rgba(15, 23, 42, 0.24);
+      transition: background-color 0.22s ease, border-color 0.22s ease;
+    }
+    html.dark .slide-frame {
+      box-shadow: 0 28px 70px -20px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    .zone-card {
+      background-color: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      transition: background-color 0.22s ease, border-color 0.22s ease;
+    }
+
+    .sub-card {
+      background-color: var(--sub-bg);
+      border: 1px solid var(--panel-border);
+      transition: background-color 0.22s ease, border-color 0.22s ease;
+    }
+
+    .tnum { font-variant-numeric: tabular-nums; }
+
+    @page {
+      size: landscape;
+      margin: 0.22in;
+    }
+    @media print {
+      body {
+        background: var(--slide-bg) !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .no-print { display: none !important; }
+      .slide-frame {
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen py-5 px-3 sm:px-6">
+
+  <!-- TOP UTILITY & PORTFOLIO NAVIGATION BAR (HIDDEN IN PRINT / PDF EXPORT) -->
+  <div class="no-print max-w-[1400px] mx-auto mb-4 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex flex-wrap items-center gap-2">
+      <a href="../index.html#research" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:border-amber-500 transition">
+        ← Portfolio
+      </a>
+      <a href="index.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:border-emerald-500 transition">
+        Interactive Showcase
+      </a>
+      <a href="figures.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:border-sky-500 transition">
+        Real 300 DPI Plots (5)
+      </a>
+      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        GRAPHICAL ABSTRACT • STRICTLY CAUSAL
+      </span>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <!-- Frame Rate Regime Toggle -->
+      <div class="inline-flex items-center p-0.5 rounded-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-[11px] font-mono">
+        <button id="btnRateHigh" onclick="setRate('high')" class="px-2.5 py-1 rounded-full bg-emerald-600 text-white font-semibold transition">MoCap (100/120 Hz)</button>
+        <button id="btnRateLow" onclick="setRate('low')" class="px-2.5 py-1 rounded-full text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-semibold transition">Video (33/30 Hz)</button>
+      </div>
+
+      <!-- IEEE White / Obsidian Dark Switcher -->
+      <div class="inline-flex items-center p-0.5 rounded-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-[11px] font-semibold">
+        <button id="btnThemeLight" onclick="setTheme('light')" class="px-2.5 py-1 rounded-full bg-slate-900 text-white transition">IEEE White</button>
+        <button id="btnThemeDark" onclick="setTheme('dark')" class="px-2.5 py-1 rounded-full text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">Obsidian Dark</button>
+      </div>
+
+      <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white shadow-sm transition">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        Print / PDF Slide
+      </button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       THE 1-SLIDE IEEE GRAPHICAL ABSTRACT CANVAS (16:9 WIDESCREEN)
+       ===================================================================== -->
+  <article class="slide-frame max-w-[1400px] mx-auto rounded-2xl overflow-hidden">
+    <div class="h-1.5 w-full bg-gradient-to-r from-rose-500 via-emerald-500 to-sky-500"></div>
+
+    <div class="p-4 sm:p-5 space-y-3.5">
+      <!-- SLIDE HEADER -->
+      <header class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+        <div>
+          <h1 class="text-xl sm:text-2xl lg:text-[25px] font-extrabold tracking-tight leading-tight text-slate-900 dark:text-white">
+            From Occluded Joints to Uncertain Stability:
+            <span class="text-emerald-700 dark:text-emerald-400">Strictly Causal Turn-Aware Probabilistic Biomechanical Assessment</span>
+            of Parkinsonian Turning
+          </h1>
+          <p class="text-xs sm:text-[13px] text-slate-600 dark:text-slate-300 mt-1">
+            <em>"Without turn-aware kinematic filtering, mid-turn self-occlusion doesn't just add noise — it literally erases real clinical findings across two continents."</em>
+            <span class="font-mono font-semibold text-slate-800 dark:text-slate-200 ml-1">(Classical Hof Outer-Lateral MoS<sub>ML</sub> • KUL-DT-T EU &amp; Emory E-LC US)</span>
+          </p>
+        </div>
+
+        <div class="flex flex-wrap lg:flex-col items-start lg:items-end gap-1.5 shrink-0 font-mono text-[10.5px]">
+          <span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800/90 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 font-bold">
+            N = 1,154 Turning Bouts • 84 Subjects • 0.0 Future Leak
+          </span>
+          <span id="slideRateBadge" class="px-2.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/35 font-semibold">
+            Showing Native MoCap: KUL 100 Hz / E-LC 120 Hz
+          </span>
+        </div>
+      </header>
+
+      <!-- 3-ZONE VISUAL ABSTRACT CORE GRID -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+
+        <!-- ===============================================================
+             ZONE 1 (3 COLS): PROBLEM CASCADE & DATA / CAUSALITY AUDIT
+             =============================================================== -->
+        <section class="lg:col-span-3 zone-card rounded-xl p-3.5 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[10.5px] font-mono font-extrabold uppercase tracking-wider text-rose-600 dark:text-rose-400">1. Problem &amp; Error Cascade</span>
+              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 font-bold">0.50s SWAP</span>
+            </div>
+
+            <div class="space-y-1.5 text-[11.5px]">
+              <div class="sub-card rounded-lg px-2.5 py-2 flex items-center justify-between gap-2">
+                <div>
+                  <div class="font-bold text-slate-900 dark:text-white leading-tight">Mid-Pivot Self-Occlusion</div>
+                  <div class="text-[10px] text-slate-500 dark:text-slate-400">Contralateral swap &amp; lag on swing/pivot leg</div>
+                </div>
+                <span class="font-mono text-[10px] font-bold text-sky-700 dark:text-sky-300 shrink-0">0.50s+0.20s</span>
+              </div>
+
+              <div class="flex justify-center -my-1">
+                <svg width="16" height="13" viewBox="0 0 16 13"><path d="M8 0 L8 9 M4 6 L8 11 L12 6" fill="none" stroke="#f43f5e" stroke-width="1.8"/></svg>
+              </div>
+
+              <div class="sub-card rounded-lg px-2.5 py-2 flex items-center justify-between gap-2">
+                <div>
+                  <div class="font-bold text-slate-900 dark:text-white leading-tight">Velocity &amp; XCoM Blowup</div>
+                  <div class="text-[10px] text-slate-500 dark:text-slate-400">CoM + v/ω₀ spikes across rotating turn frame</div>
+                </div>
+                <span class="font-mono text-[10px] font-bold text-amber-700 dark:text-amber-300 shrink-0" id="z1VelStat">24.7–47.6 cm/s</span>
+              </div>
+
+              <div class="flex justify-center -my-1">
+                <svg width="16" height="13" viewBox="0 0 16 13"><path d="M8 0 L8 9 M4 6 L8 11 L12 6" fill="none" stroke="#f43f5e" stroke-width="1.8"/></svg>
+              </div>
+
+              <div class="sub-card rounded-lg px-2.5 py-2 border-rose-300 dark:border-rose-500/40 bg-rose-50/70 dark:bg-rose-950/25 flex items-center justify-between gap-2">
+                <div>
+                  <div class="font-bold text-rose-800 dark:text-rose-200 leading-tight">Two-Continent LMM Erasure</div>
+                  <div class="text-[10px] text-rose-700/85 dark:text-rose-300/85">CV-KF loses BOTH cohorts; Gated-CV adds Type I</div>
+                </div>
+                <span class="font-mono text-[10px] font-extrabold text-rose-700 dark:text-rose-300 shrink-0" id="z1FlipStat">ρ: 0.35 / 0.25</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Integrity & Realism Proof Card -->
+          <div class="sub-card rounded-xl p-3 border-amber-300 dark:border-amber-500/35 bg-amber-50/60 dark:bg-amber-950/20 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-mono font-extrabold uppercase text-amber-800 dark:text-amber-300">Data &amp; Realism Audits</span>
+              <span class="text-[9.5px] font-mono font-bold text-emerald-700 dark:text-emerald-300">BIT-EXACT 0.0</span>
+            </div>
+            <p class="text-[10px] text-slate-700 dark:text-slate-300 leading-snug">
+              Bypassed <code class="font-mono font-semibold text-rose-700 dark:text-rose-300">36.8°</code> roll defect in canonical E-LC (<code class="font-mono font-semibold text-emerald-700 dark:text-emerald-300">3.9°</code> upright native), + verified 5 stress regimes across all 593 turns:
+            </p>
+            <div class="space-y-1 font-mono text-[9.5px] tnum">
+              <div class="flex justify-between"><span class="text-slate-600 dark:text-slate-400">Inner-Pivot Occ (0.50s)</span><span class="font-bold text-emerald-700 dark:text-emerald-300">1.76 vs 4.46 cm</span></div>
+              <div class="flex justify-between"><span class="text-slate-600 dark:text-slate-400">15 mm AR(1) 22-J Noise</span><span class="font-bold text-emerald-700 dark:text-emerald-300">3.99 vs 6.74 cm</span></div>
+              <div class="flex justify-between"><span class="text-slate-600 dark:text-slate-400">3D Ray-Cast (591/593)</span><span class="font-bold text-emerald-700 dark:text-emerald-300">3.52 vs 5.08 cm</span></div>
+              <div class="flex justify-between"><span class="text-slate-600 dark:text-slate-400">Conf=0.95 Smooth/Hard</span><span class="font-bold text-emerald-700 dark:text-emerald-300">1.78 / 1.37 cm</span></div>
+              <div class="flex justify-between"><span class="text-slate-600 dark:text-slate-400">10° Yaw / 0.95+Yaw Combo</span><span class="font-bold text-emerald-700 dark:text-emerald-300">2.20 / 2.34 cm</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             ZONE 2 (4 COLS): STRICTLY CAUSAL TURN-IMM + HOF MC + CONFORMAL
+             =============================================================== -->
+        <section class="lg:col-span-4 zone-card rounded-xl p-3.5 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[10.5px] font-mono font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">2. Strictly Causal Turn-IMM Pipeline</span>
+              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 font-bold">FRAME-BY-FRAME</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5 text-center">
+              <div class="sub-card rounded-lg p-2 border-t-2 border-t-emerald-500">
+                <div class="text-[9.5px] font-mono font-bold text-emerald-700 dark:text-emerald-400">A. TRACKER</div>
+                <div class="text-[10.5px] font-bold text-slate-900 dark:text-white mt-0.5 leading-tight">Pelvis-Local IMM</div>
+                <div class="text-[9px] text-slate-500 dark:text-slate-400 mt-0.5">Conf-Free Tier-2 + causal upper KF</div>
+                <div id="blkLatImm" class="mt-1 inline-block px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/15 font-mono text-[8.5px] font-bold text-emerald-700 dark:text-emerald-300">0.52 ms/fr</div>
+              </div>
+              <div class="sub-card rounded-lg p-2 border-t-2 border-t-sky-500">
+                <div class="text-[9.5px] font-mono font-bold text-sky-700 dark:text-sky-400">B. PROPAGATE</div>
+                <div class="text-[10.5px] font-bold text-slate-900 dark:text-white mt-0.5 leading-tight">M=500 Hof MC</div>
+                <div class="text-[9px] text-slate-500 dark:text-slate-400 mt-0.5">Outer-Lateral Soft-BoS + 22-J cov</div>
+                <div id="blkLatMc" class="mt-1 inline-block px-1.5 py-0.5 rounded bg-sky-50 dark:bg-sky-500/15 font-mono text-[8.5px] font-bold text-sky-700 dark:text-sky-300">0.60 ms/fr</div>
+              </div>
+              <div class="sub-card rounded-lg p-2 border-t-2 border-t-violet-500">
+                <div class="text-[9.5px] font-mono font-bold text-violet-700 dark:text-violet-400">C. ABSTAIN</div>
+                <div class="text-[10.5px] font-bold text-slate-900 dark:text-white mt-0.5 leading-tight">Conformal Gate</div>
+                <div class="text-[9px] text-slate-500 dark:text-slate-400 mt-0.5">Unclamped LOSO CI straddles 0 cm</div>
+                <div class="mt-1 inline-block px-1.5 py-0.5 rounded bg-violet-50 dark:bg-violet-500/15 font-mono text-[8.5px] font-bold text-violet-700 dark:text-violet-300">1.2 µs</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Adaptive Conformal Flare Plot (Hof Outer-Lateral P008 Schematic) -->
+          <div class="sub-card rounded-xl p-2.5 flex-1 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[10.5px] font-bold text-slate-900 dark:text-white">Hof Outer-Lateral MoS<sub>ML</sub> Conformal Flare (P008)</span>
+              <span class="text-[9.5px] font-mono text-emerald-700 dark:text-emerald-300 font-semibold">Vis Flag 0.7%</span>
+            </div>
+            <svg id="gaFlareSvg" viewBox="0 0 420 176" class="w-full h-auto block"></svg>
+            <div class="mt-1.5 flex flex-wrap items-center justify-between gap-1.5 text-[9px] font-mono text-slate-500 dark:text-slate-400">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-0.5 bg-slate-900 dark:bg-white"></span>GT Hof MoS</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-0.5 bg-emerald-500"></span>Turn-IMM</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-0.5 bg-amber-500"></span>CV-KF Crash</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2 rounded-sm bg-emerald-500/35 border border-emerald-500/60"></span>90/95% CI</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2 rounded-sm bg-amber-400/50 border border-amber-500"></span>Abstain</span>
+            </div>
+          </div>
+
+          <!-- Probabilistic Abstention Summary Strip -->
+          <div class="grid grid-cols-2 gap-2 font-mono text-[10px] tnum">
+            <div class="sub-card rounded-lg px-2.5 py-2">
+              <div class="text-[9px] text-slate-500 dark:text-slate-400">KUL-DT-T (LOSO OCC+REACQ)</div>
+              <div class="font-extrabold text-emerald-700 dark:text-emerald-300 text-xs mt-0.5" id="z2KulFlip">1.70% → 0.03% Flips</div>
+              <div class="text-[9px] text-slate-500 dark:text-slate-400" id="z2KulCov">AUROC 0.974 • PR 0.366 (22×)</div>
+            </div>
+            <div class="sub-card rounded-lg px-2.5 py-2 border-sky-300 dark:border-sky-500/35">
+              <div class="text-[9px] text-slate-500 dark:text-slate-400">E-LC (IN-SITE / 0-SHOT OCC+RE)</div>
+              <div class="font-extrabold text-sky-700 dark:text-sky-300 text-xs mt-0.5" id="z2ElcFlip">0.30% → 0.00% Flips</div>
+              <div class="text-[9px] text-slate-500 dark:text-slate-400" id="z2ElcCov">AUROC 0.996 • PR 0.278 (92×)</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             ZONE 3 (5 COLS): TWO-CONTINENT PROOF + LMM CLINICAL RETENTION
+             =============================================================== -->
+        <section class="lg:col-span-5 zone-card rounded-xl p-3.5 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[10.5px] font-mono font-extrabold uppercase tracking-wider text-sky-700 dark:text-sky-400">3. Two-Continent Generalization &amp; Mixed-Effects LMM</span>
+              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-500/15 text-sky-800 dark:text-sky-300 font-bold">FROZEN ZERO-SHOT</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="sub-card rounded-xl p-2">
+                <div class="text-[10px] font-bold text-slate-900 dark:text-white mb-1">Outer-Lateral MoS<sub>ML</sub> MAE (cm)</div>
+                <svg id="gaMaeSvg" viewBox="0 0 255 148" class="w-full h-auto block"></svg>
+              </div>
+              <div class="sub-card rounded-xl p-2">
+                <div class="text-[10px] font-bold text-slate-900 dark:text-white mb-1">E-LC Reliability Diagram (N=561)</div>
+                <svg id="gaRelSvg" viewBox="0 0 255 148" class="w-full h-auto block"></svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Two-Continent Mixed-Effects LMM Proof Matrix -->
+          <div class="sub-card rounded-xl p-3">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[10.5px] font-extrabold text-slate-900 dark:text-white">Two-Continent Mixed-Effects LMM Clinical Guard</span>
+              <span id="z3RateTag" class="text-[9.5px] font-mono text-slate-500 dark:text-slate-400">KUL 100 Hz • E-LC 120 Hz</span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse font-mono text-[9.5px] tnum">
+                <thead>
+                  <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase text-[8.5px]">
+                    <th class="py-1 pr-1.5">Method</th>
+                    <th class="py-1 px-1.5">KUL FoG LMM β (p)</th>
+                    <th class="py-1 px-1.5">E-LC Med LMM β (p)</th>
+                    <th class="py-1 pl-1.5 text-right">Subj ρ (K/E)</th>
+                  </tr>
+                </thead>
+                <tbody id="gaClinicalBody" class="divide-y divide-slate-200/80 dark:divide-slate-800/80"></tbody>
+              </table>
+            </div>
+            <p class="mt-1.5 text-[9px] text-slate-500 dark:text-slate-400 leading-tight">
+              *Non-causal Spline shifts subject means 5.0–5.6 cm. On Paired-17 E-LC (273 bouts), Ground Truth &amp; Turn-IMM preserve within-subject LMM (p=0.0043 / 2.4e-4) and drug-response rank (Δρ=+0.907 @ 120Hz, +0.870 @ 30Hz), whereas CV-KF loses Paired-17 LMM (p=0.103 / 0.068; Δρ=-0.039) &amp; Gated-CV inverts Δᵢ (Δρ=-0.252) + injects 30Hz Type I Wilcoxon (p=0.023).
+            </p>
+          </div>
+        </section>
+      </div>
+
+      <!-- BOTTOM HEADLINE KPI STRIP (INSIDE SLIDE) -->
+      <footer class="grid grid-cols-2 lg:grid-cols-5 gap-2.5 pt-1 font-mono tnum">
+        <div class="zone-card rounded-xl px-3 py-2 flex items-center justify-between gap-1.5">
+          <div>
+            <div class="text-[9px] text-slate-500 dark:text-slate-400 uppercase">Two-Continent Scale</div>
+            <div class="text-sm sm:text-[15px] font-extrabold text-slate-900 dark:text-white">1,154 Bouts / 84 Subj</div>
+          </div>
+          <span class="text-[9.5px] font-bold text-emerald-700 dark:text-emerald-300 shrink-0">EU+US</span>
+        </div>
+
+        <div class="zone-card rounded-xl px-3 py-2 flex items-center justify-between gap-1.5">
+          <div>
+            <div class="text-[9px] text-slate-500 dark:text-slate-400 uppercase">Hof MoS<sub>ML</sub> MAE</div>
+            <div id="ftMae" class="text-sm sm:text-[15px] font-extrabold text-emerald-700 dark:text-emerald-300">1.59 / 2.67 cm</div>
+          </div>
+          <span id="ftMaeTag" class="text-[9.5px] font-bold text-emerald-700 dark:text-emerald-300 shrink-0">-70% / -66%</span>
+        </div>
+
+        <div class="zone-card rounded-xl px-3 py-2 flex items-center justify-between gap-1.5">
+          <div>
+            <div class="text-[9px] text-slate-500 dark:text-slate-400 uppercase">Flip AUROC (KUL/E-LC)</div>
+            <div id="ftAuroc" class="text-sm sm:text-[15px] font-extrabold text-sky-700 dark:text-sky-300">0.974 / 0.996</div>
+          </div>
+          <span class="text-[9.5px] font-bold text-sky-700 dark:text-sky-300 shrink-0">0.00–0.03%</span>
+        </div>
+
+        <div class="zone-card rounded-xl px-3 py-2 flex items-center justify-between gap-1.5">
+          <div>
+            <div class="text-[9px] text-slate-500 dark:text-slate-400 uppercase">Mixed-Effects LMM</div>
+            <div class="text-sm sm:text-[15px] font-extrabold text-violet-700 dark:text-violet-300 leading-tight">2 / 2 Preserved</div>
+            <div class="text-[8.5px] font-semibold text-violet-600 dark:text-violet-400">CV-KF Loses Both</div>
+          </div>
+          <span class="text-[9.5px] font-bold text-violet-700 dark:text-violet-300 shrink-0">OK</span>
+        </div>
+
+        <div class="zone-card rounded-xl px-3 py-2 flex items-center justify-between gap-1.5 col-span-2 lg:col-span-1 border-amber-300 dark:border-amber-500/35">
+          <div>
+            <div class="text-[9px] text-slate-500 dark:text-slate-400 uppercase">1-Core Streaming CPU</div>
+            <div id="ftLatMain" class="text-sm sm:text-[15px] font-extrabold text-amber-700 dark:text-amber-300 leading-tight">1.11 ms/fr (897 Hz)</div>
+            <div id="ftLatSub" class="text-[8.5px] font-semibold text-amber-600 dark:text-amber-400">7.5× RT @ 120Hz • 0.0 Leak</div>
+          </div>
+          <span id="ftLatTag" class="text-[9.5px] font-bold text-amber-700 dark:text-amber-300 shrink-0">7.5× RT</span>
+        </div>
+      </footer>
+    </div>
+  </article>
+
+  <!-- =====================================================================
+       BELOW-SLIDE UTILITY: COPY-READY v2.1 IEEE CONFERENCE ABSTRACT (NO-PRINT)
+       ===================================================================== -->
+  <section class="no-print max-w-[1400px] mx-auto mt-6">
+    <div class="slide-frame rounded-2xl p-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <div>
+          <span class="text-[10.5px] font-mono font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Camera-Ready Manuscript Text (v2.1 Verified)</span>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">IEEE Conference Paper Abstract (~270 words, Strictly Causal Hof Outer-Lateral Metrics)</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="copyAbstract('plain')" id="btnCopyPlain" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 dark:bg-emerald-500 text-white dark:text-slate-950 hover:opacity-90 transition">Copy Plain Text</button>
+          <button onclick="copyAbstract('latex')" id="btnCopyLatex" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-700 transition">Copy IEEE LaTeX</button>
+        </div>
+      </div>
+      <p id="ieeeAbstractText" class="text-xs sm:text-sm leading-relaxed text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl p-4"></p>
+    </div>
+  </section>
+
+  <!-- DATA & INLINE SVG RENDERING ENGINE -->
+  <script>
+    const GA_DATA = {
+      high: {
+        rateBadge: 'Showing Native MoCap: KUL 100 Hz / E-LC 120 Hz',
+        z1Vel: '24.7–47.6 cm/s',
+        z1Flip: 'ρ: 0.35 / 0.25',
+        blkLatImm: '0.52 ms/fr',
+        blkLatMc: '0.60 ms/fr',
+        z2KulFlip: '1.70% → 0.03% Flips',
+        z2KulCov: 'AUROC 0.974 • PR 0.366 (22×)',
+        z2ElcFlip: '0.30% → 0.00% Flips',
+        z2ElcCov: 'AUROC 0.996 • PR 0.278 (92×)',
+        z3Rate: 'KUL 100 Hz • E-LC 120 Hz',
+        ftMae: '1.59 / 2.67 cm',
+        ftMaeTag: '-70% / -66%',
+        ftAuroc: '0.974 / 0.996',
+        ftLatMain: '1.11 ms/fr (897 Hz)',
+        ftLatSub: '7.5× RT @ 120Hz • 0.0 Leak',
+        ftLatTag: '7.5× RT',
+        clinicalRows: [
+          { m: 'Ground-Truth', kul: '+3.29 (p=0.011)', kulSt: 'gt', elc: '+1.40 (p=6.7e-4)', elcSt: 'gt', rho: '1.00 / 1.00' },
+          { m: 'Offline Spline*', kul: '+2.85 (5.0cm bias)', kulSt: 'warn', elc: '+1.47 (5.2cm bias)', elcSt: 'warn', rho: '0.86 / 0.85' },
+          { m: 'World CV-Kalman', kul: '+1.04 (p=0.112 LOST)', kulSt: 'bad', elc: '+0.91 (p=0.076 LOST)', elcSt: 'bad', rho: '0.35 / 0.25' },
+          { m: 'Gated World CV', kul: '+1.01 (p=0.244 LOST)', kulSt: 'bad', elc: '+1.92 (SE +71%)', elcSt: 'warn', rho: '0.18 / 0.19' },
+          { m: 'Turn-IMM (Ours)', kul: '+3.52 (p=0.0095 KEPT)', kulSt: 'good', elc: '+1.70 (p=3.0e-5 KEPT)', elcSt: 'good', rho: '0.966 / 0.963' },
+        ],
+      },
+      low: {
+        rateBadge: 'Showing Clinical Video Rate: KUL 33.3 Hz / E-LC 30.0 Hz',
+        z1Vel: '23.5–27.4 cm/s',
+        z1Flip: 'ρ: 0.46 / 0.31',
+        blkLatImm: '0.51 ms/fr',
+        blkLatMc: '0.59 ms/fr',
+        z2KulFlip: '2.19% → 0.07% Flips',
+        z2KulCov: 'AUROC 0.967 • PR 0.376 (17×)',
+        z2ElcFlip: '0.49% → 0.01% Flips',
+        z2ElcCov: 'AUROC 0.994 • PR 0.431 (87×)',
+        z3Rate: 'KUL 33.3 Hz • E-LC 30.0 Hz',
+        ftMae: '1.84 / 2.80 cm',
+        ftMaeTag: '-64% / -61%',
+        ftAuroc: '0.967 / 0.994',
+        ftLatMain: '1.10 ms/fr (907 Hz)',
+        ftLatSub: '30.2× RT @ 30Hz • 0.0 Leak',
+        ftLatTag: '30.2× RT',
+        clinicalRows: [
+          { m: 'Ground-Truth', kul: '+3.29 (p=0.010)', kulSt: 'gt', elc: '+1.39 (p=6.5e-4)', elcSt: 'gt', rho: '1.00 / 1.00' },
+          { m: 'Offline Spline*', kul: '+2.23 (4.5cm bias)', kulSt: 'warn', elc: '+1.37 (5.6cm bias)', elcSt: 'warn', rho: '0.77 / 0.67' },
+          { m: 'World CV-Kalman', kul: '+1.17 (p=0.079 LOST)', kulSt: 'bad', elc: '+1.08 (ICC→0.23)', elcSt: 'warn', rho: '0.46 / 0.31' },
+          { m: 'Gated World CV', kul: '+1.49 (p=0.093 LOST)', kulSt: 'bad', elc: '+2.53 (2× + False+)', elcSt: 'bad', rho: '0.27 / 0.33' },
+          { m: 'Turn-IMM (Ours)', kul: '+3.63 (p=0.011 KEPT)', kulSt: 'good', elc: '+1.65 (p=4.2e-4 KEPT)', elcSt: 'good', rho: '0.934 / 0.926' },
+        ],
+      },
+    };
+
+    const ABSTRACT_PLAIN =
+      'Markerless 3D assessment of Parkinsonian turning relies on dynamic stability metrics such as the Extrapolated Center of Mass (XCoM) and Classical Hof outer-lateral Margin of Stability (MoS_ML), which scale directly with Center-of-Mass velocity. During sharp pivots, self-occlusion induces contralateral limb-swaps that inject 22–48 cm/s velocity spikes—collapsing subject-level turning stability rankings (Spearman rho = 0.25–0.35) and erasing genuine mixed-effects clinical findings across cohorts. We present a strictly causal, frame-by-frame Two-Stage Pelvis-Local Turn-Aware Interacting Multiple Model tracker (TurnIMMOnlineTracker) featuring a confidence-free anatomical/contralateral Tier-2 Anti-Swap Gate, bone-length arc coasting, causal torsion-aligned upper-body Kalman filtering, and vectorized M = 500 Monte Carlo Soft-BoS propagation with regime-conditional split conformal abstention. Bit-exact causality invariance (0.0 max diff under +99 m future perturbation) is verified alongside single-core CPU streaming execution at 1.10 ms/frame (907 Hz; 30.2x real-time at 30 Hz). Across 1,154 turning bouts and 84 unique subjects from two continents in CARE-PD—KUL-DT-T (Belgium; 593 turns, 27 subjects, 100/33.3 Hz) and zero-shot frozen Emory E-LC (USA; 561 glitch-free bouts, 57 subjects, 120/30.0 Hz)—Turn-IMM cuts turning MoS_ML MAE by 66–70% versus World CV-Kalman (1.59 vs. 5.38 cm on KUL-DT-T; 2.67 vs. 7.77 cm on E-LC) and outperforms a Gated+Damped World CV baseline (5.08 / 7.40 cm) under 15 mm AR(1) pose noise (3.99 vs. 6.74 cm), virtual fixed-camera 3D ray-cast self-occlusion (3.52 vs. 5.08 cm), overconfident smooth/hard limb-swaps at flat conf = 0.95 (1.78 / 1.37 vs. 5.58 / 7.31 cm), 10° AR(1) pelvis-yaw jitter (2.20 vs. 5.80 cm), and combined conf = 0.95 + 10° yaw stress (2.34 vs. 5.95 cm). In subject-clustered Linear Mixed-Effects Models (including Mundlak within-between decomposition across the 17 paired E-LC subjects), World CV-Kalman erases both ground-truth Freezer vs. Non-Freezer (KUL-DT-T p = 0.112 vs. true p = 0.0107) and Levodopa OFF vs. ON (E-LC Full/Paired-17 p = 0.076 / 0.103 vs. true p = 6.65e-4 / 0.0043; individual drug-response rho = -0.039) effects, whereas Turn-IMM preserves both (p = 0.0095 and p = 2.95e-5 / 2.37e-4; subject rho = 0.966 / 0.963; drug-response rho = 0.907) while conformal abstention slashes silent sign-flips from 1.70% to 0.03% (AUROC 0.974, AUPRC 0.366, 21.6x lift) on KUL-DT-T and from 0.30% to 0.00% (AUROC 0.996, AUPRC 0.278, 92.1x lift) on E-LC.';
+
+    const ABSTRACT_LATEX = `\\begin{abstract}
+Markerless 3D assessment of Parkinsonian turning relies on dynamic stability metrics such as the Extrapolated Center of Mass (XCoM) and Classical Hof outer-lateral Margin of Stability ($\\mathrm{MoS}_{\\mathrm{ML}}$), which scale directly with Center-of-Mass velocity. During sharp pivots, self-occlusion induces contralateral limb-swaps that inject $22\\text{--}48$~cm/s velocity spikes---collapsing subject-level turning stability rankings ($\\rho = 0.25\\text{--}0.35$) and erasing genuine mixed-effects clinical findings across cohorts. We present a strictly causal, frame-by-frame Two-Stage Pelvis-Local Turn-Aware Interacting Multiple Model tracker (\\texttt{TurnIMMOnlineTracker}) featuring a confidence-free anatomical/contralateral Tier-2 Anti-Swap Gate, bone-length arc coasting, causal torsion-aligned upper-body Kalman filtering, and vectorized $M=500$ Monte Carlo Soft-BoS propagation with regime-conditional split conformal abstention. Bit-exact causality invariance ($0.0$ max difference under $+99$~m future perturbation) is verified alongside single-core CPU streaming execution at $1.10$~ms/frame ($907$~Hz; $30.2\\times$ real-time at $30$~Hz). Across $1{,}154$ turning bouts and $84$ unique subjects from two continents in CARE-PD---KUL-DT-T (Belgium; $593$ turns, $27$ subjects, $100/33.3$~Hz) and zero-shot frozen Emory E-LC (USA; $561$ glitch-free bouts, $57$ subjects, $120/30.0$~Hz)---Turn-IMM reduces turning $\\mathrm{MoS}_{\\mathrm{ML}}$ MAE by $66\\text{--}70\\%$ versus World CV-Kalman ($1.59$ vs.~$5.38$~cm on KUL-DT-T; $2.67$ vs.~$7.77$~cm on E-LC) and outperforms a Gated+Damped World CV baseline ($5.08/7.40$~cm) under $15$~mm AR(1) pose noise ($3.99$ vs.~$6.74$~cm), virtual fixed-camera 3D ray-cast self-occlusion ($3.52$ vs.~$5.08$~cm), overconfident smooth/hard limb-swaps at flat $\\mathrm{conf}=0.95$ ($1.78/1.37$ vs.~$5.58/7.31$~cm), $10^\\circ$ AR(1) pelvis-yaw jitter ($2.20$ vs.~$5.80$~cm), and combined $\\mathrm{conf}=0.95 + 10^\\circ$ yaw stress ($2.34$ vs.~$5.95$~cm). In subject-clustered Linear Mixed-Effects Models (including Mundlak within--between decomposition across the $17$ paired E-LC subjects), World CV-Kalman erases both ground-truth Freezer vs.~Non-Freezer ($p=0.112$ vs.~$p=0.0107$) and Levodopa OFF vs.~ON (Full/Paired-17 $p=0.076/0.103$ vs.~$p=6.65\\times 10^{-4}/0.0043$; drug-response $\\Delta\\rho=-0.039$) effects, whereas Turn-IMM preserves both ($p=0.0095$ and $p=2.95\\times 10^{-5}/2.37\\times 10^{-4}$; subject $\\rho=0.966/0.963$; $\\Delta\\rho=0.907$) while conformal abstention cuts silent sign-flips from $1.70\\%$ to $0.03\\%$ ($\\mathrm{AUROC}=0.974$, $\\mathrm{AUPRC}=0.366$, $21.6\\times$ lift) on KUL-DT-T and from $0.30\\%$ to $0.00\\%$ ($\\mathrm{AUROC}=0.996$, $\\mathrm{AUPRC}=0.278$, $92.1\\times$ lift) on E-LC.
+\\end{abstract}`;
+
+    let currentRate = 'high';
+    const NS = 'http://www.w3.org/2000/svg';
+    function el(tag, attrs = {}, parent = null) {
+      const node = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+      if (parent) parent.appendChild(node);
+      return node;
+    }
+
+    function palette() {
+      const dark = document.documentElement.classList.contains('dark');
+      return dark
+        ? {
+            grid: 'rgba(148,163,184,0.11)',
+            axis: '#94a3b8',
+            ink: '#e2e8f0',
+            gt: '#f8fafc',
+            imm: '#34d399',
+            sp: '#38bdf8',
+            cv: '#fbbf24',
+            gcv: '#a78bfa',
+            loso: '#a78bfa',
+            zero: '#fb7185',
+            occ: 'rgba(244,63,94,0.16)',
+            reacq: 'rgba(245,158,11,0.16)',
+            flag: 'rgba(250,204,21,0.34)',
+            diag: 'rgba(248,250,252,0.4)',
+            legBg: 'rgba(9,14,28,0.9)',
+            legBrd: 'rgba(148,163,184,0.22)',
+          }
+        : {
+            grid: 'rgba(15,23,42,0.08)',
+            axis: '#475569',
+            ink: '#0f172a',
+            gt: '#0f172a',
+            imm: '#059669',
+            sp: '#0284c7',
+            cv: '#d97706',
+            gcv: '#7c3aed',
+            loso: '#7c3aed',
+            zero: '#e11d48',
+            occ: 'rgba(225,29,72,0.11)',
+            reacq: 'rgba(217,119,6,0.12)',
+            flag: 'rgba(234,179,8,0.42)',
+            diag: 'rgba(15,23,42,0.35)',
+            legBg: 'rgba(255,255,255,0.95)',
+            legBrd: 'rgba(148,163,184,0.5)',
+          };
+    }
+
+    function setTheme(mode) {
+      const dark = mode === 'dark';
+      document.documentElement.classList.toggle('dark', dark);
+      document.getElementById('btnThemeLight').className = !dark
+        ? 'px-2.5 py-1 rounded-full bg-slate-900 text-white transition'
+        : 'px-2.5 py-1 rounded-full text-slate-400 hover:text-white transition';
+      document.getElementById('btnThemeDark').className = dark
+        ? 'px-2.5 py-1 rounded-full bg-emerald-500 text-slate-950 font-bold transition'
+        : 'px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900 transition';
+      try { localStorage.setItem('turn_imm_theme', mode); } catch (e) {}
+      renderAllCharts();
+    }
+
+    function setRate(rate) {
+      currentRate = rate;
+      const d = GA_DATA[rate];
+      document.getElementById('btnRateHigh').className =
+        rate === 'high'
+          ? 'px-2.5 py-1 rounded-full bg-emerald-600 text-white font-semibold transition'
+          : 'px-2.5 py-1 rounded-full text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-semibold transition';
+      document.getElementById('btnRateLow').className =
+        rate === 'low'
+          ? 'px-2.5 py-1 rounded-full bg-emerald-600 text-white font-semibold transition'
+          : 'px-2.5 py-1 rounded-full text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-semibold transition';
+
+      document.getElementById('slideRateBadge').textContent = d.rateBadge;
+      document.getElementById('z1VelStat').textContent = d.z1Vel;
+      document.getElementById('z1FlipStat').textContent = d.z1Flip;
+      document.getElementById('blkLatImm').textContent = d.blkLatImm;
+      document.getElementById('blkLatMc').textContent = d.blkLatMc;
+      document.getElementById('z2KulFlip').textContent = d.z2KulFlip;
+      document.getElementById('z2KulCov').textContent = d.z2KulCov;
+      document.getElementById('z2ElcFlip').textContent = d.z2ElcFlip;
+      document.getElementById('z2ElcCov').textContent = d.z2ElcCov;
+      document.getElementById('z3RateTag').textContent = d.z3Rate;
+      document.getElementById('ftMae').textContent = d.ftMae;
+      document.getElementById('ftMaeTag').textContent = d.ftMaeTag;
+      document.getElementById('ftAuroc').textContent = d.ftAuroc;
+      document.getElementById('ftLatMain').textContent = d.ftLatMain;
+      document.getElementById('ftLatSub').textContent = d.ftLatSub;
+      document.getElementById('ftLatTag').textContent = d.ftLatTag;
+
+      const pillCls = (st) => {
+        if (st === 'bad') return 'text-rose-700 dark:text-rose-300 font-bold';
+        if (st === 'warn') return 'text-amber-700 dark:text-amber-300 font-semibold';
+        if (st === 'good') return 'text-emerald-700 dark:text-emerald-300 font-bold';
+        return 'text-slate-700 dark:text-slate-200 font-semibold';
+      };
+
+      document.getElementById('gaClinicalBody').innerHTML = d.clinicalRows
+        .map(
+          (r) => `
+          <tr class="${r.kulSt === 'good' ? 'bg-emerald-50/90 dark:bg-emerald-500/10' : ''}">
+            <td class="py-1 pr-1.5 font-sans font-bold text-slate-900 dark:text-white whitespace-nowrap">${r.m}</td>
+            <td class="py-1 px-1.5 ${pillCls(r.kulSt)}">${r.kul}</td>
+            <td class="py-1 px-1.5 ${pillCls(r.elcSt)}">${r.elc}</td>
+            <td class="py-1 pl-1.5 text-right font-bold ${r.kulSt === 'good' ? 'text-sky-700 dark:text-sky-300' : 'text-slate-600 dark:text-slate-300'}">${r.rho}</td>
+          </tr>`
+        )
+        .join('');
+
+      renderAllCharts();
+    }
+
+    function renderAllCharts() {
+      renderFlareChart();
+      renderMaeChart();
+      renderReliabilityChart();
+    }
+
+    /* MINI PLOT 1: FAITHFUL P008 HOF OUTER-LATERAL CONFORMAL FLARE (mc_probabilistic_mos.png) */
+    function renderFlareChart() {
+      const p = palette();
+      const svg = document.getElementById('gaFlareSvg');
+      svg.innerHTML = '';
+      const W = 420, H = 176, mL = 42, mR = 10, mT = 16, mB = 22;
+      const tMin = 0.0, tMax = 3.0;
+      const xOf = (t) => mL + ((t - tMin) / (tMax - tMin)) * (W - mL - mR);
+      const yOf = (v) => mT + ((36 - v) / 48) * (H - mT - mB); // -12 to +36 cm
+
+      [-10, 0, 10, 20, 30].forEach((v) => {
+        el('line', { x1: mL, y1: yOf(v), x2: W - mR, y2: yOf(v), stroke: p.grid }, svg);
+        el('text', { x: mL - 5, y: yOf(v) + 3, fill: p.axis, 'font-size': '8', 'font-family': 'JetBrains Mono', 'text-anchor': 'end' }, svg).textContent = v;
+      });
+
+      const yMid = (mT + H - mB) / 2;
+      el('text', {
+        x: 11, y: yMid, fill: p.axis, 'font-size': '8', 'font-family': 'JetBrains Mono', 'font-weight': '600',
+        'text-anchor': 'middle', transform: `rotate(-90 11 ${yMid})`,
+      }, svg).textContent = 'Hof MoS_ML (cm)';
+
+      const xOcc1 = xOf(1.27), xOcc2 = xOf(1.77), xRe2 = xOf(1.97);
+      el('rect', { x: xOcc1, y: mT, width: xOcc2 - xOcc1, height: H - mT - mB, fill: p.occ }, svg);
+      el('rect', { x: xOcc2, y: mT, width: xRe2 - xOcc2, height: H - mT - mB, fill: p.reacq }, svg);
+      el('text', { x: (xOcc1 + xOcc2) / 2, y: mT - 4, fill: p.zero, 'font-size': '7.4', 'font-family': 'JetBrains Mono', 'font-weight': '700', 'text-anchor': 'middle' }, svg).textContent = '0.50s Swap';
+      el('text', { x: (xOcc2 + xRe2) / 2, y: mT - 4, fill: p.cv, 'font-size': '7.2', 'font-family': 'JetBrains Mono', 'font-weight': '700', 'text-anchor': 'middle' }, svg).textContent = 'Reacq';
+
+      el('line', { x1: mL, y1: yOf(0), x2: W - mR, y2: yOf(0), stroke: p.zero, 'stroke-width': '1.2', 'stroke-dasharray': '4 3' }, svg);
+
+      // Faithful Hof Outer-Lateral P008 (trial002) shape from mc_probabilistic_mos.png
+      const gtFn = (t) => {
+        if (t < 0.52) return 11 + 9.5 * Math.pow(t / 0.52, 1.4);
+        if (t < 0.78) return 20.5 - 15.5 * Math.sin(((t - 0.52) / 0.26) * (Math.PI / 2));
+        if (t < 1.24) return 5.0 + 18.2 * Math.pow((t - 0.78) / 0.46, 1.3);
+        if (t < 1.74) return 20.5 + 10.2 * ((t - 1.24) / 0.50);
+        if (t < 1.84) return 30.7 - 29.0 * ((t - 1.74) / 0.10);
+        if (t < 2.02) return 1.7 - 7.8 * Math.sin(((t - 1.84) / 0.18) * (Math.PI / 2));
+        if (t < 2.48) return -6.1 + 25.5 * Math.pow((t - 2.02) / 0.46, 1.2);
+        if (t < 2.91) return 19.4 + 9.0 * ((t - 2.48) / 0.43);
+        return 7.5;
+      };
+      const immFn = (t) => {
+        const g = gtFn(t);
+        if (t >= 1.27 && t <= 1.77) return 21.8 + 1.8 * Math.sin((t - 1.27) * 14) - 4.0 * Math.pow((t - 1.27) / 0.50, 2);
+        return g - 0.7;
+      };
+      const cvFn = (t) => {
+        const g = gtFn(t);
+        if (t >= 1.35 && t <= 1.77) return 8.2 + 2.5 * Math.sin((t - 1.35) * 20);
+        if (t > 1.77 && t <= 1.94) return 11.2 - 15.0 * ((t - 1.77) / 0.17);
+        return g + 0.6;
+      };
+      const ci90Fn = (t) => {
+        if (t >= 1.27 && t <= 1.77) return 3.2 + 7.2 * ((t - 1.27) / 0.50);
+        if (t > 1.77 && t <= 1.97) return 5.5 * (1 - (t - 1.77) / 0.20) + 1.9;
+        return 1.6;
+      };
+
+      const steps = 150;
+      const dt = (tMax - tMin) / steps;
+      const u95 = [], l95 = [], u90 = [], l90 = [];
+      let gtD = '', immD = '', cvD = '';
+
+      for (let i = 0; i <= steps; i++) {
+        const t = tMin + i * dt;
+        const x = xOf(t);
+        const g = gtFn(t);
+        const m = immFn(t);
+        const cv = cvFn(t);
+        const c90 = ci90Fn(t);
+        const c95 = c90 * 1.28;
+
+        if (m - c90 < 0 && m + c90 > 0) {
+          el('rect', { x: x - 1.1, y: H - mB - 7, width: (W - mL - mR) / steps + 1.3, height: 7, fill: p.flag }, svg);
+        }
+
+        u95.push(`${x.toFixed(1)},${yOf(Math.min(36, m + c95)).toFixed(1)}`);
+        l95.unshift(`${x.toFixed(1)},${yOf(Math.max(-12, m - c95)).toFixed(1)}`);
+        u90.push(`${x.toFixed(1)},${yOf(Math.min(36, m + c90)).toFixed(1)}`);
+        l90.unshift(`${x.toFixed(1)},${yOf(Math.max(-12, m - c90)).toFixed(1)}`);
+
+        gtD += `${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${yOf(g).toFixed(1)} `;
+        immD += `${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${yOf(m).toFixed(1)} `;
+        cvD += `${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${yOf(cv).toFixed(1)} `;
+      }
+
+      el('polygon', { points: u95.concat(l95).join(' '), fill: 'rgba(16,185,129,0.15)', stroke: 'rgba(16,185,129,0.3)', 'stroke-width': '0.6' }, svg);
+      el('polygon', { points: u90.concat(l90).join(' '), fill: 'rgba(16,185,129,0.28)' }, svg);
+      el('path', { d: cvD, fill: 'none', stroke: p.cv, 'stroke-width': '1.4', 'stroke-dasharray': '2.5 2.5' }, svg);
+      el('path', { d: gtD, fill: 'none', stroke: p.gt, 'stroke-width': '1.8' }, svg);
+      el('path', { d: immD, fill: 'none', stroke: p.imm, 'stroke-width': '1.8' }, svg);
+
+      [0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0].forEach((tv) => {
+        el('text', { x: xOf(tv), y: H - 6, fill: p.axis, 'font-size': '7.8', 'font-family': 'JetBrains Mono', 'text-anchor': 'middle' }, svg).textContent = `${tv.toFixed(1)}s`;
+      });
+    }
+
+    /* MINI PLOT 2: TWO-CONTINENT 4-METHOD MAE BARS (exact v2.1 values) */
+    function renderMaeChart() {
+      const p = palette();
+      const svg = document.getElementById('gaMaeSvg');
+      svg.innerHTML = '';
+      const W = 255, H = 148, mL = 22, mR = 6, mT = 18, mB = 34;
+      const yS = (v) => H - mB - (v / 8.8) * (H - mT - mB);
+
+      [0, 2, 4, 6, 8].forEach((v) => {
+        el('line', { x1: mL, y1: yS(v), x2: W - mR, y2: yS(v), stroke: p.grid }, svg);
+        el('text', { x: mL - 4, y: yS(v) + 3, fill: p.axis, 'font-size': '7.6', 'font-family': 'JetBrains Mono', 'text-anchor': 'end' }, svg).textContent = v;
+      });
+
+      const items = [
+        { a: 'KUL', b: '100Hz', sp: 4.41, cv: 5.38, gcv: 5.08, imm: 1.59, r: 'high' },
+        { a: 'KUL', b: '33Hz',  sp: 4.53, cv: 5.07, gcv: 4.68, imm: 1.84, r: 'low' },
+        { a: 'E-LC', b: '120Hz', sp: 5.41, cv: 7.77, gcv: 7.40, imm: 2.67, r: 'high' },
+        { a: 'E-LC', b: '30Hz',  sp: 5.82, cv: 7.10, gcv: 6.60, imm: 2.80, r: 'low' },
+      ];
+      const slot = (W - mL - mR) / 4;
+      const bw = 9.5;
+
+      items.forEach((it, idx) => {
+        const cx = mL + idx * slot + slot / 2;
+        const hi = it.r === currentRate;
+        const op = hi ? '0.96' : '0.40';
+
+        const draw = (x, val, col) => {
+          const y = yS(val);
+          el('rect', { x, y, width: bw, height: H - mB - y, rx: 1.8, fill: col, opacity: op }, svg);
+        };
+        draw(cx - bw * 2 - 2, it.sp, p.sp);
+        draw(cx - bw * 1 - 0.7, it.cv, p.cv);
+        draw(cx + 0.7, it.gcv, p.gcv);
+        draw(cx + bw * 1 + 2, it.imm, p.imm);
+
+        el('text', { x: cx + bw * 1.5 + 2, y: yS(it.imm) - 3, fill: p.imm, 'font-size': '7.4', 'font-family': 'JetBrains Mono', 'font-weight': '800', 'text-anchor': 'middle', opacity: hi ? '1' : '0.55' }, svg).textContent = it.imm.toFixed(2);
+        el('text', { x: cx, y: H - mB + 11, fill: hi ? p.ink : p.axis, 'font-size': '7.8', 'font-weight': '700', 'text-anchor': 'middle' }, svg).textContent = it.a;
+        el('text', { x: cx, y: H - mB + 21, fill: p.axis, 'font-size': '7.2', 'font-family': 'JetBrains Mono', 'text-anchor': 'middle' }, svg).textContent = it.b;
+      });
+
+      [
+        { x: 22, c: p.sp, t: 'Spl' },
+        { x: 64, c: p.cv, t: 'CV' },
+        { x: 102, c: p.gcv, t: 'Gated' },
+        { x: 158, c: p.imm, t: 'Turn-IMM' },
+      ].forEach((l) => {
+        el('rect', { x: l.x, y: 3, width: 7, height: 6, rx: 1.5, fill: l.c }, svg);
+        el('text', { x: l.x + 9, y: 8.5, fill: p.ink, 'font-size': '7.4', 'font-family': 'JetBrains Mono', 'font-weight': '600' }, svg).textContent = l.t;
+      });
+    }
+
+    /* MINI PLOT 3: EXACT v2.1 E-LC RELIABILITY DIAGRAM (cross_site_elc_validation.png) */
+    function renderReliabilityChart() {
+      const p = palette();
+      const svg = document.getElementById('gaRelSvg');
+      svg.innerHTML = '';
+      const W = 255, H = 148, mL = 34, mR = 8, mT = 10, mB = 24;
+      const xS = (v) => mL + v * (W - mL - mR);
+      const yS = (v) => H - mB - v * (H - mT - mB);
+
+      [0, 0.5, 1.0].forEach((t) => {
+        el('line', { x1: xS(t), y1: mT, x2: xS(t), y2: H - mB, stroke: p.grid }, svg);
+        el('line', { x1: mL, y1: yS(t), x2: W - mR, y2: yS(t), stroke: p.grid }, svg);
+        el('text', { x: xS(t), y: H - mB + 11, fill: p.axis, 'font-size': '7.6', 'font-family': 'JetBrains Mono', 'text-anchor': 'middle' }, svg).textContent = t.toFixed(1);
+        el('text', { x: mL - 4, y: yS(t) + 3, fill: p.axis, 'font-size': '7.6', 'font-family': 'JetBrains Mono', 'text-anchor': 'end' }, svg).textContent = t.toFixed(1);
+      });
+      el('text', { x: (mL + W - mR) / 2, y: H - 3, fill: p.axis, 'font-size': '7.3', 'font-family': 'JetBrains Mono', 'text-anchor': 'middle' }, svg).textContent = 'Predicted P(MoS_ML < 0)';
+
+      const yMid = (mT + H - mB) / 2;
+      el('text', {
+        x: 9, y: yMid, fill: p.axis, 'font-size': '7.3', 'font-family': 'JetBrains Mono', 'font-weight': '600',
+        'text-anchor': 'middle', transform: `rotate(-90 9 ${yMid})`,
+      }, svg).textContent = 'Empirical Freq.';
+
+      el('line', { x1: xS(0), y1: yS(0), x2: xS(1), y2: yS(1), stroke: p.diag, 'stroke-width': '1.2', 'stroke-dasharray': '4 3' }, svg);
+
+      const raw120  = [[0.005,0.001],[0.145,0.018],[0.245,0.080],[0.345,0.242],[0.445,0.262],[0.548,0.468],[0.648,0.732],[0.750,0.808],[0.848,0.625],[0.980,0.892]];
+      const zs120   = [[0.005,0.001],[0.145,0.010],[0.245,0.086],[0.345,0.200],[0.445,0.278],[0.548,0.485],[0.648,0.742],[0.752,0.762],[0.848,0.608],[0.980,0.898]];
+      const zs30    = [[0.005,0.001],[0.145,0.005],[0.245,0.022],[0.345,0.172],[0.445,0.184],[0.548,0.168],[0.648,0.428],[0.750,0.520],[0.845,0.635],[0.962,0.910]];
+      const loso120 = [[0.005,0.001],[0.145,0.002],[0.245,0.032],[0.345,0.130],[0.445,0.270],[0.548,0.540],[0.650,0.760],[0.745,0.710],[0.850,0.512],[0.975,0.972]];
+
+      const plot = (pts, c, w, marker, dash) => {
+        const d = pts.map((q, i) => `${i === 0 ? 'M' : 'L'} ${xS(q[0]).toFixed(1)} ${yS(q[1]).toFixed(1)}`).join(' ');
+        el('path', { d, fill: 'none', stroke: c, 'stroke-width': w, 'stroke-dasharray': dash || '' }, svg);
+        pts.forEach(([bx, by]) => {
+          const cx = xS(bx), cy = yS(by);
+          if (marker === 'sq') el('rect', { x: cx - 2, y: cy - 2, width: 4, height: 4, fill: c }, svg);
+          else if (marker === 'circ') el('circle', { cx, cy, r: 2.1, fill: c }, svg);
+          else if (marker === 'tri') el('polygon', { points: `${cx},${cy - 2.4} ${cx - 2.2},${cy + 2} ${cx + 2.2},${cy + 2}`, fill: c }, svg);
+          else if (marker === 'dia') el('polygon', { points: `${cx},${cy - 2.2} ${cx + 2.2},${cy} ${cx},${cy + 2.2} ${cx - 2.2},${cy}`, fill: c }, svg);
+        });
+      };
+
+      plot(raw120, p.cv, 1.4, 'sq');
+      if (currentRate === 'low') {
+        plot(zs120, p.imm, 1.2, 'circ');
+        plot(loso120, p.loso, 1.2, 'dia', '3 2');
+        plot(zs30, p.sp, 2.0, 'tri');
+      } else {
+        plot(zs30, p.sp, 1.1, 'tri');
+        plot(loso120, p.loso, 1.3, 'dia', '3 2');
+        plot(zs120, p.imm, 2.1, 'circ');
+      }
+
+      const lg = el('g', { transform: `translate(${mL + 3}, ${mT + 2})` }, svg);
+      el('rect', { x: 0, y: 0, width: 124, height: 48, rx: 5, fill: p.legBg, stroke: p.legBrd }, lg);
+      [
+        { c: p.cv, t: 'Raw MC 120Hz (0.003)' },
+        { c: p.imm, t: '0-Shot 120Hz (0.003)' },
+        { c: p.sp, t: '0-Shot 30Hz (0.005)' },
+        { c: p.loso, t: 'In-Site LOSO (0.006)' },
+      ].forEach((it, i) => {
+        el('line', { x1: 5, y1: 8 + i * 10.5, x2: 13, y2: 8 + i * 10.5, stroke: it.c, 'stroke-width': '2' }, lg);
+        el('text', { x: 17, y: 10.5 + i * 10.5, fill: p.ink, 'font-size': '6.9', 'font-family': 'JetBrains Mono' }, lg).textContent = it.t;
+      });
+    }
+
+    function copyAbstract(fmt) {
+      const txt = fmt === 'latex' ? ABSTRACT_LATEX : ABSTRACT_PLAIN;
+      const onCopied = () => {
+        const id = fmt === 'latex' ? 'btnCopyLatex' : 'btnCopyPlain';
+        const btn = document.getElementById(id);
+        const orig = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => (btn.textContent = orig), 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(onCopied).catch(() => fallbackCopy(txt, onCopied));
+      } else {
+        fallbackCopy(txt, onCopied);
+      }
+    }
+    function fallbackCopy(txt, cb) {
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      cb();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('ieeeAbstractText').textContent = ABSTRACT_PLAIN;
+      let saved = 'light';
+      try {
+        const s = localStorage.getItem('turn_imm_theme');
+        if (s === 'dark' || s === 'light') saved = s;
+      } catch (e) {}
+      setTheme(saved);
+      setRate('high');
+    });
+  </script>
+</body>
+</html>
