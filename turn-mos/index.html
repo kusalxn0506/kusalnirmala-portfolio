@@ -1,0 +1,2217 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>From Occluded Joints to Uncertain Stability — Turn-IMM Probabilistic Biomechanics | Kusal Nirmala</title>
+  <meta name="description" content="Strictly causal turn-aware IMM + Monte Carlo conformal biomechanics for Parkinsonian turning across 1,154 bouts and 84 subjects on two continents (0.0 causality leak, 907 Hz single-core CPU)." />
+  <meta name="theme-color" content="#060913" />
+  <link rel="icon" href="../assets/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" href="../assets/favicon.png" />
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="From Occluded Joints to Uncertain Stability — Turn-IMM Probabilistic Biomechanics" />
+  <meta property="og:description" content="Strictly causal turn-aware IMM + Monte Carlo conformal biomechanics across 1,154 Parkinsonian turns on two continents (0.0 leak, 907 Hz CPU)." />
+  <meta property="og:url" content="https://kusalnirmala.pages.dev/turn-mos/" />
+  <meta property="og:image" content="https://kusalnirmala.pages.dev/turn-mos/assets/mc_probabilistic_mos.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://kusalnirmala.pages.dev/turn-mos/assets/mc_probabilistic_mos.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: { obsidian: '#060913' },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root { color-scheme: dark; }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: #060913;
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+    .bg-dot-grid {
+      background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+      background-size: 26px 26px;
+    }
+    .glass-card {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.82) 0%, rgba(10, 15, 30, 0.92) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 20px 50px -24px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .glass-card:hover { border-color: rgba(52, 211, 153, 0.35); }
+    #scrollProgress {
+      position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+      background: linear-gradient(90deg, #10b981, #22d3ee, #a78bfa);
+      z-index: 100; transition: width 0.08s linear;
+    }
+    .aura-orb { pointer-events: none; filter: blur(90px); opacity: 0.22; animation: orbFloat 14s ease-in-out infinite alternate; }
+    @keyframes orbFloat { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(28px, -18px) scale(1.08); } }
+    .reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .cascade-card { transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease; }
+    .cascade-active { transform: translateY(-4px) scale(1.02); border-color: #f43f5e !important; box-shadow: 0 0 28px rgba(244, 63, 94, 0.32) !important; }
+    .dash-flow { stroke-dasharray: 6 5; animation: dashAnim 1.1s linear infinite; }
+    @keyframes dashAnim { to { stroke-dashoffset: -22; } }
+    .trace-draw { stroke-dasharray: 2400; stroke-dashoffset: 2400; animation: drawTrace 1.0s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes drawTrace { to { stroke-dashoffset: 0; } }
+    input[type='range'].neon-slider { -webkit-appearance: none; appearance: none; height: 6px; border-radius: 9999px; background: rgba(148, 163, 184, 0.25); outline: none; }
+    input[type='range'].neon-slider::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 20px; height: 20px; border-radius: 9999px;
+      background: #10b981; border: 2px solid #ecfdf5; box-shadow: 0 0 12px rgba(16, 185, 129, 0.7); cursor: pointer;
+    }
+    .tnum { font-variant-numeric: tabular-nums; }
+    body, nav, header, footer, .glass-card, table, thead, tbody, tr { transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease; }
+    .gt-swatch { background-color: #ffffff; }
+
+    /* Crisp White / Light Scientific UI Theme */
+    html.light-mode { color-scheme: light; }
+    html.light-mode body { background-color: #f8fafc !important; color: #0f172a !important; }
+    html.light-mode .bg-dot-grid { background-image: radial-gradient(rgba(15, 23, 42, 0.085) 1px, transparent 1px); }
+    html.light-mode .bg-obsidian { background-color: #f8fafc !important; }
+    html.light-mode nav { background-color: rgba(255, 255, 255, 0.92) !important; border-color: #e2e8f0 !important; }
+    html.light-mode header.hero-section { background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important; border-color: #e2e8f0 !important; }
+    html.light-mode .hero-accent-text { background-image: linear-gradient(90deg, #059669 0%, #0284c7 50%, #7c3aed 100%) !important; }
+    html.light-mode .glass-card { background: #ffffff !important; border: 1px solid #e2e8f0 !important; box-shadow: 0 10px 28px -12px rgba(15, 23, 42, 0.09), 0 1px 3px rgba(15, 23, 42, 0.05) !important; }
+    html.light-mode .glass-card:hover { border-color: rgba(5, 150, 105, 0.45) !important; }
+    html.light-mode .cascade-active { border-color: #e11d48 !important; box-shadow: 0 10px 26px -6px rgba(225, 29, 72, 0.25) !important; }
+    html.light-mode .gt-swatch { background-color: #0f172a !important; }
+    html.light-mode .chart-canvas { background-color: #ffffff !important; border-color: #e2e8f0 !important; }
+    html.light-mode .surface-subtle { background-color: #f1f5f9 !important; border-color: #e2e8f0 !important; }
+    html.light-mode .surface-pill { background-color: #f1f5f9 !important; border-color: #cbd5e1 !important; }
+    html.light-mode .tooltip-box { background-color: rgba(255, 255, 255, 0.96) !important; border-color: #cbd5e1 !important; color: #0f172a !important; }
+    html.light-mode .bg-slate-800\/90, html.light-mode .bg-slate-800 { background-color: #e2e8f0 !important; border-color: #cbd5e1 !important; color: #0f172a !important; }
+    html.light-mode .bg-rose-950\/20 { background-color: #fff1f2 !important; border-color: #fecdd3 !important; }
+    html.light-mode .bg-amber-950\/20 { background-color: #fffbeb !important; border-color: #fde68a !important; }
+    html.light-mode .bg-emerald-950\/20 { background-color: #ecfdf5 !important; border-color: #a7f3d0 !important; }
+    html.light-mode .bg-cyan-950\/20 { background-color: #ecfeff !important; border-color: #a5f3fc !important; }
+    html.light-mode .bg-emerald-500\/10, html.light-mode .bg-emerald-500\/15 { background-color: #ecfdf5 !important; }
+    html.light-mode .bg-rose-500\/10 { background-color: #fff1f2 !important; }
+    html.light-mode .bg-cyan-500\/10, html.light-mode .bg-cyan-500\/15 { background-color: #ecfeff !important; }
+    html.light-mode .bg-amber-500\/10, html.light-mode .bg-amber-500\/15 { background-color: #fffbeb !important; }
+    html.light-mode .bg-violet-500\/10, html.light-mode .bg-violet-500\/15 { background-color: #f5f3ff !important; }
+    html.light-mode .text-white, html.light-mode .text-slate-100 { color: #0f172a !important; }
+    html.light-mode .text-slate-200 { color: #1e293b !important; }
+    html.light-mode .text-slate-300 { color: #334155 !important; }
+    html.light-mode .text-slate-400 { color: #475569 !important; }
+    html.light-mode .text-slate-500 { color: #64748b !important; }
+    html.light-mode .text-emerald-200, html.light-mode .text-emerald-300, html.light-mode .text-emerald-400 { color: #047857 !important; }
+    html.light-mode .text-cyan-200, html.light-mode .text-cyan-300, html.light-mode .text-cyan-400 { color: #0369a1 !important; }
+    html.light-mode .text-sky-300, html.light-mode .text-sky-400 { color: #0284c7 !important; }
+    html.light-mode .text-violet-200, html.light-mode .text-violet-300, html.light-mode .text-violet-400 { color: #6d28d9 !important; }
+    html.light-mode .text-rose-200, html.light-mode .text-rose-300, html.light-mode .text-rose-400 { color: #be123c !important; }
+    html.light-mode .text-amber-200, html.light-mode .text-amber-300, html.light-mode .text-amber-400 { color: #b45309 !important; }
+    html.light-mode .text-orange-300 { color: #c2410c !important; }
+    html.light-mode .text-fuchsia-300 { color: #a21caf !important; }
+    html.light-mode .border-slate-800, html.light-mode .border-slate-800\/80, html.light-mode .border-slate-700, html.light-mode .border-slate-700\/80, html.light-mode .border-slate-700\/70 { border-color: #e2e8f0 !important; }
+    html.light-mode .divide-slate-800\/70 > :not([hidden]) ~ :not([hidden]) { border-color: #e2e8f0 !important; }
+    html.light-mode #btnPlayTrial, html.light-mode #btnAutoPulse { background-color: #059669 !important; color: #ffffff !important; }
+    @media print {
+      body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      nav, .no-print { display: none !important; }
+      .reveal { opacity: 1 !important; transform: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-obsidian bg-dot-grid min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+  <div id="scrollProgress"></div>
+
+  <!-- =====================================================================
+       STICKY NAVIGATION BAR (WITH PORTFOLIO CROSS-LINKS)
+       ===================================================================== -->
+  <nav class="sticky top-0 z-50 bg-obsidian/85 backdrop-blur-xl border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="../index.html#research" title="Back to Kusal Nirmala Portfolio" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-mono whitespace-nowrap text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 transition">
+          ← Portfolio
+        </a>
+        <a href="#top" class="flex items-center gap-2 shrink-0">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]"></span>
+          <span class="font-bold text-sm tracking-tight text-white whitespace-nowrap">Turn-IMM</span>
+          <span class="hidden 2xl:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold whitespace-nowrap bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+            0.0 LEAK • 907 HZ
+          </span>
+        </a>
+      </div>
+
+      <div class="hidden lg:flex items-center gap-0.5 text-[11px] font-medium text-slate-400 whitespace-nowrap">
+        <a href="#cascade" class="px-1.5 py-1.5 rounded-lg hover:text-white hover:bg-slate-800/60 transition">01 Cascade</a>
+        <a href="#proof" class="px-1.5 py-1.5 rounded-lg hover:text-white hover:bg-slate-800/60 transition">02 Proof</a>
+        <a href="#benchmark" class="px-1.5 py-1.5 rounded-lg hover:text-white hover:bg-slate-800/60 transition">03 KUL</a>
+        <a href="#clinical" class="px-1.5 py-1.5 rounded-lg hover:text-white hover:bg-slate-800/60 transition">04 LMM</a>
+        <a href="#crosssite" class="px-1.5 py-1.5 rounded-lg text-cyan-300 hover:text-white hover:bg-slate-800/60 transition font-semibold">05 E-LC</a>
+        <a href="#ablations" class="px-1.5 py-1.5 rounded-lg hover:text-white hover:bg-slate-800/60 transition">06 Audits &amp; Lab</a>
+        <a href="#latency" class="px-1.5 py-1.5 rounded-lg text-amber-300 hover:text-white hover:bg-slate-800/60 transition font-semibold">07 Latency</a>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 whitespace-nowrap">
+        <a href="figures.html" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/35 transition">
+          Real Plots (5)
+        </a>
+        <a href="graphical_abstract.html" class="hidden xl:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition">
+          1-Slide Abstract
+        </a>
+
+        <div class="surface-pill inline-flex items-center bg-slate-900/90 border border-slate-700/70 rounded-full p-0.5 text-[10.5px] font-mono">
+          <button id="globalRateHigh" onclick="setGlobalRate('high')" class="px-2 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-semibold transition">100/120Hz</button>
+          <button id="globalRateLow" onclick="setGlobalRate('low')" class="px-2 py-1 rounded-full text-slate-400 hover:text-white border border-transparent font-semibold transition">33/30Hz</button>
+        </div>
+
+        <button id="themeToggleBtn" onclick="toggleTheme()" title="Switch Light / Dark UI" class="no-print inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition">
+          <svg id="themeIconSun" class="w-3.5 h-3.5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg id="themeIconMoon" class="w-3.5 h-3.5 text-violet-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <span id="themeToggleLabel" class="hidden sm:inline">Light</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- =====================================================================
+       HERO SECTION — TWO-CONTINENT STRICTLY CAUSAL TELEMETRY BANNER
+       ===================================================================== -->
+  <header id="top" class="hero-section relative overflow-hidden border-b border-slate-800/80">
+    <div class="aura-orb absolute -top-24 -left-24 w-96 h-96 rounded-full bg-emerald-500"></div>
+    <div class="aura-orb absolute top-12 right-0 w-96 h-96 rounded-full bg-cyan-500" style="animation-delay: -5s;"></div>
+
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 pt-12 pb-14">
+      <div class="flex flex-wrap items-center gap-2 mb-5">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          CARE-PD Two-Continent Audit • KUL-DT-T (Belgium) + Emory E-LC (USA)
+        </span>
+        <span class="surface-subtle inline-flex items-center px-3 py-1 rounded-full text-xs font-mono text-slate-300 bg-slate-900/80 border border-slate-700/70">
+          1,154 Turning Bouts • 84 Unique Subjects
+        </span>
+        <span class="surface-subtle inline-flex items-center px-3 py-1 rounded-full text-xs font-mono text-cyan-300 bg-slate-900/80 border border-cyan-500/30">
+          Bit-Exact 0.0 Causality Leak Verified
+        </span>
+        <span class="surface-subtle inline-flex items-center px-3 py-1 rounded-full text-xs font-mono text-amber-300 bg-slate-900/80 border border-amber-500/30">
+          1.10 ms/fr (907 Hz) • 30.2× RT @ 30 Hz • 1-Core CPU
+        </span>
+      </div>
+
+      <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.08] max-w-5xl">
+        From Occluded Joints to
+        <span class="hero-accent-text bg-gradient-to-r from-emerald-300 via-cyan-300 to-violet-300 bg-clip-text text-transparent">Uncertain Stability</span>
+      </h1>
+      <p class="mt-4 text-base sm:text-lg text-slate-300 max-w-4xl leading-relaxed">
+        <strong class="text-white font-semibold">Without turn-aware kinematic filtering, mid-turn self-occlusion doesn't just add noise — it literally erases real clinical findings across two continents.</strong>
+        Using <span class="text-emerald-300 font-semibold">Classical Hof (2005/2008) Outer-Lateral MoS<sub>ML</sub></span> and a strictly causal frame-by-frame <code class="font-mono text-cyan-300 text-sm">TurnIMMOnlineTracker</code> hardened with confidence-free contralateral CUSUM gating and multi-segment yaw fusion + <span class="text-violet-300 font-semibold">M=500 Monte Carlo Soft-BoS + Split Conformal Abstention</span>, we cut turning error by 66–70%, achieve 0.974–0.996 flip AUROC, and preserve genuine mixed-effects clinical findings in both Europe and the USA.
+      </p>
+
+      <!-- Action Links Strip for Portfolio Visitors -->
+      <div class="mt-6 flex flex-wrap items-center gap-3">
+        <a href="figures.html" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-[0_0_24px_rgba(16,185,129,0.35)] transition">
+          Inspect All 5 Real 300 DPI Publication Figures →
+        </a>
+        <a href="graphical_abstract.html" class="surface-subtle inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900/85 hover:bg-slate-800 text-slate-200 border border-slate-700 transition">
+          1-Slide IEEE Graphical Abstract &amp; LaTeX
+        </a>
+        <a href="https://github.com/kusalxn0506/turn-mos-probabilistic-pd" target="_blank" rel="noopener" class="surface-subtle inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900/85 hover:bg-slate-800 text-cyan-300 border border-cyan-500/35 transition">
+          Open-Source Code (GitHub) ↗
+        </a>
+      </div>
+
+      <!-- Live Animated KPI Strip -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-8">
+        <div class="glass-card rounded-2xl p-5">
+          <div class="flex items-center justify-between text-xs font-mono text-slate-400 mb-2">
+            <span>TWO-CONTINENT SCALE</span>
+            <span class="text-emerald-400">84 SUBJ</span>
+          </div>
+          <div class="text-3xl font-extrabold text-white font-mono tnum" id="kpiTurns">1,154</div>
+          <div class="mt-1.5 text-xs text-slate-400">593 KUL-DT-T (27 subj) + 561 E-LC (57 subj, 0 glitches)</div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5">
+          <div class="flex items-center justify-between text-xs font-mono text-slate-400 mb-2">
+            <span>HOF MoS_ML MAE</span>
+            <span class="text-emerald-400" id="kpiMaeDelta">-70% / -66%</span>
+          </div>
+          <div class="text-3xl font-extrabold text-cyan-300 font-mono tnum" id="kpiMae">1.59 / 2.67 cm</div>
+          <div class="mt-1.5 text-xs text-slate-400" id="kpiMaeSub">KUL 100Hz / E-LC 120Hz vs 5.38 / 7.77 cm World CV</div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 border-cyan-500/30">
+          <div class="flex items-center justify-between text-xs font-mono text-slate-400 mb-2">
+            <span>FLIP AUROC &amp; SAFETY</span>
+            <span class="text-cyan-400" id="kpiRateTag1">100/120 Hz</span>
+          </div>
+          <div class="text-3xl font-extrabold text-emerald-300 font-mono tnum" id="kpiPicp">0.974 / 0.996</div>
+          <div class="mt-1.5 text-xs text-slate-400" id="kpiPicpSub">Safe Flips 0.03% (KUL) / 0.00% (E-LC) • 0-Shot ECE 0.003</div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 border-rose-500/30">
+          <div class="flex items-center justify-between text-xs font-mono text-slate-400 mb-2">
+            <span>MIXED-EFFECTS LMM</span>
+            <span class="text-rose-400">2/2 KEPT</span>
+          </div>
+          <div class="text-2xl sm:text-3xl font-extrabold text-white font-mono tnum" id="kpiBiasHeadline">ρ = 0.966 / 0.963</div>
+          <div class="mt-1.5 text-xs text-slate-400" id="kpiPhantomSub">CV-KF erases BOTH cohorts • Turn-IMM keeps p=0.0095 &amp; 3.0e-5</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-12">
+
+    <!-- =====================================================================
+         SECTION 01 — ERROR PROPAGATION CASCADE
+         ===================================================================== -->
+    <section id="cascade" class="reveal">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="text-xs font-mono font-semibold uppercase tracking-widest text-emerald-400">Section 01 • The Scientific Problem</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Why Spatial Pose Error (MPJPE) Hides Clinical Failure</h2>
+          <p class="text-sm text-slate-400 mt-1 max-w-3xl">Dynamic lateral balance (<code class="font-mono text-slate-300">XCoM = c + v/ω₀</code>) amplifies velocity derivatives. A 0.50 s mid-pivot limb-swap injects 22–48 cm/s velocity spikes that destroy patient rankings and erase real mixed-effects clinical findings.</p>
+        </div>
+        <button onclick="replayCascade()" class="no-print self-start sm:self-auto inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35 transition">
+          <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Replay Error Cascade
+        </button>
+      </div>
+
+      <div class="hidden lg:block px-12 -mb-2">
+        <svg viewBox="0 0 1000 22" class="w-full h-5 overflow-visible">
+          <defs>
+            <linearGradient id="cascadeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#38bdf8" />
+              <stop offset="50%" stop-color="#f59e0b" />
+              <stop offset="100%" stop-color="#f43f5e" />
+            </linearGradient>
+          </defs>
+          <line x1="40" y1="11" x2="960" y2="11" stroke="url(#cascadeGrad)" stroke-width="2" class="dash-flow" />
+        </svg>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
+        <div id="cas1" class="cascade-card glass-card rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-3">
+            <span class="w-7 h-7 rounded-lg bg-sky-500/15 border border-sky-500/35 text-sky-300 font-mono text-xs font-bold flex items-center justify-center">01</span>
+            <span class="text-[10px] font-mono text-slate-500">OBSERVATION LOSS</span>
+          </div>
+          <h3 class="text-sm font-bold text-white">Mid-Pivot Self-Occlusion</h3>
+          <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">Body blocks monocular view of the outer-swing or inner-pivot leg, inducing contralateral swaps &amp; lag.</p>
+          <div class="mt-3 pt-2.5 border-t border-slate-800 text-[11px] font-mono text-sky-300">0.50 s Occ + 0.20 s Reacq</div>
+        </div>
+
+        <div id="cas2" class="cascade-card glass-card rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-3">
+            <span class="w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-500/35 text-amber-300 font-mono text-xs font-bold flex items-center justify-center">02</span>
+            <span class="text-[10px] font-mono text-slate-500">DERIVATIVE BLOWUP</span>
+          </div>
+          <h3 class="text-sm font-bold text-white">CoM Velocity Spike</h3>
+          <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">World-frame Kalman filters &amp; splines fire massive re-acquisition velocity artifacts.</p>
+          <div class="mt-3 pt-2.5 border-t border-slate-800 text-[11px] font-mono text-amber-300">24.7–47.6 vs 4.2 cm/s</div>
+        </div>
+
+        <div id="cas3" class="cascade-card glass-card rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-3">
+            <span class="w-7 h-7 rounded-lg bg-orange-500/15 border border-orange-500/35 text-orange-300 font-mono text-xs font-bold flex items-center justify-center">03</span>
+            <span class="text-[10px] font-mono text-slate-500">PENDULUM SHIFT</span>
+          </div>
+          <h3 class="text-sm font-bold text-white">Hof MoS_ML Collapse</h3>
+          <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">Extrapolated CoM shoots outside the outer-lateral foot edge; subject averages plummet 6–10 cm.</p>
+          <div class="mt-3 pt-2.5 border-t border-slate-800 text-[11px] font-mono text-orange-300">6.30 / 9.83 cm CV Subj MAE</div>
+        </div>
+
+        <div id="cas4" class="cascade-card glass-card rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-3">
+            <span class="w-7 h-7 rounded-lg bg-rose-500/15 border border-rose-500/35 text-rose-300 font-mono text-xs font-bold flex items-center justify-center">04</span>
+            <span class="text-[10px] font-mono text-slate-500">RANKING DESTRUCTION</span>
+          </div>
+          <h3 class="text-sm font-bold text-white">Patient Ranks Vanish</h3>
+          <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">Subject stability order collapses across both cohorts — even with a gated World-CV filter.</p>
+          <div class="mt-3 pt-2.5 border-t border-slate-800 text-[11px] font-mono text-rose-300">ρ = 0.25–0.35 (vs 0.963–0.966)</div>
+        </div>
+
+        <div id="cas5" class="cascade-card glass-card rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-3">
+            <span class="w-7 h-7 rounded-lg bg-fuchsia-500/15 border border-fuchsia-500/35 text-fuchsia-300 font-mono text-xs font-bold flex items-center justify-center">05</span>
+            <span class="text-[10px] font-mono text-slate-500">CLINICAL FAILURE</span>
+          </div>
+          <h3 class="text-sm font-bold text-white">Two-Continent Erasure</h3>
+          <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">World CV erases BOTH Belgium FoG &amp; USA Levodopa LMMs; Gated-CV adds a 30 Hz Type I false+.</p>
+          <div class="mt-3 pt-2.5 border-t border-slate-800 text-[11px] font-mono text-fuchsia-300">p=0.112 &amp; p=0.076 Lost</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 02 — INTERACTIVE TRAJECTORY PROOF EXPLORER
+         ===================================================================== -->
+    <section id="proof" class="reveal">
+      <div class="glass-card rounded-3xl p-5 sm:p-7">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
+          <div>
+            <span class="text-xs font-mono font-semibold uppercase tracking-widest text-cyan-400">Section 02 • Strictly Causal Trajectory Explorer</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Interactive Hof Outer-Lateral Proof Explorer</h2>
+            <p class="text-sm text-slate-400 mt-1">Scrub or sweep through a real 180° Parkinsonian turn (<code class="font-mono text-slate-300">P008 trial002</code>) to see Classical Hof outer-lateral MoS<sub>ML</sub>, conformal uncertainty flare, and baseline collapse. <a href="figures.html#fig1" class="text-emerald-400 hover:underline font-semibold">See real 300 DPI PNG →</a></p>
+          </div>
+
+          <div class="surface-pill inline-flex flex-wrap gap-1 p-1 rounded-xl bg-slate-900/90 border border-slate-700/70">
+            <button id="tab-p008_mc" onclick="selectStage('p008_mc')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition">
+              v2.1 Hof Conformal (P008)
+            </button>
+            <button id="tab-p008_det" onclick="selectStage('p008_det')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white border border-transparent transition">
+              4-Method Comparison
+            </button>
+            <button id="tab-p004" onclick="selectStage('p004')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white border border-transparent transition">
+              360° Pivot Stress (P004)
+            </button>
+          </div>
+        </div>
+
+        <div class="surface-subtle flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-950/75 border border-slate-800 mb-4">
+          <div class="flex items-center gap-2">
+            <button id="btnPlayTrial" onclick="toggleTrialSweep()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-[0_0_16px_rgba(16,185,129,0.4)] transition">
+              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              Play Sweep
+            </button>
+            <button id="btnZoomGate" onclick="toggleZoomGate()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+              Zoom Occlusion Gate
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs font-mono tnum">
+            <div><span class="text-slate-500">t =</span> <span id="readT" class="text-white font-semibold">1.50 s</span></div>
+            <div><span class="text-slate-500">Heading:</span> <span id="readHead" class="text-white font-semibold">74.2°</span></div>
+            <div><span class="text-slate-500">Turn μ₂:</span> <span id="readMu" class="text-violet-300 font-semibold">0.94</span></div>
+            <div><span class="text-slate-500">Hof MoS_ML:</span> <span id="readMos" class="text-emerald-300 font-semibold">+21.4 cm</span></div>
+            <span id="readGateBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">0.50s OCCLUSION GATE</span>
+          </div>
+        </div>
+
+        <div class="chart-canvas relative rounded-2xl bg-[#070b17] border border-slate-800 p-2 sm:p-4 overflow-hidden">
+          <svg id="proofSvg" viewBox="0 0 1040 530" class="w-full h-auto block select-none cursor-crosshair"></svg>
+          <div id="proofTooltip" class="tooltip-box pointer-events-none hidden absolute z-30 px-3 py-2 rounded-xl bg-slate-950/95 border border-slate-700 text-[11px] font-mono text-slate-200 shadow-2xl"></div>
+        </div>
+
+        <div id="proofLegend" class="mt-3.5 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400"></div>
+        <div id="proofCaption" class="surface-subtle mt-3 p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 text-xs sm:text-sm text-slate-300 leading-relaxed"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 03 — SOURCE COHORT BENCHMARK: KUL-DT-T (N = 593, n = 27)
+         ===================================================================== -->
+    <section id="benchmark" class="reveal space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-mono font-semibold uppercase tracking-widest text-emerald-400">Section 03 • Source Cohort Quantitative Audit (Belgium)</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">KUL-DT-T Calibration &amp; Risk-Coverage Abstention (N = 593)</h2>
+          <p class="text-sm text-slate-400 mt-1">Strictly causal Leave-One-Subject-Out (LOSO) evaluation across 27 subjects with unclamped split conformal calibration. <a href="figures.html#fig2" class="text-cyan-400 hover:underline font-semibold">See real 300 DPI plot →</a></p>
+        </div>
+
+        <div class="surface-pill inline-flex items-center bg-slate-900/90 border border-slate-700/70 rounded-full p-1 text-xs font-mono self-start sm:self-auto">
+          <button id="secRateHigh" onclick="setGlobalRate('high')" class="px-3.5 py-1.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-semibold transition">Native MoCap (100/120 Hz)</button>
+          <button id="secRateLow" onclick="setGlobalRate('low')" class="px-3.5 py-1.5 rounded-full text-slate-400 hover:text-white border border-transparent font-semibold transition">Clinical Video (33/30 Hz)</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="glass-card rounded-3xl p-5">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-base font-bold text-white">Figure A1 — KUL-DT-T Reliability Diagram (Occ + Reacq)</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Tight calibration across both rates: <span class="font-mono text-emerald-300">ECE = 0.011</span> (100 Hz) &amp; <span class="font-mono text-cyan-300">0.018</span> (33.3 Hz).</p>
+            </div>
+            <span class="text-[10px] font-mono px-2 py-1 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">N = 593</span>
+          </div>
+          <div class="chart-canvas rounded-2xl bg-[#070b17] border border-slate-800 p-2">
+            <svg id="figA1Svg" viewBox="0 0 540 350" class="w-full h-auto block"></svg>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-3xl p-5">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-base font-bold text-white">Figure A2 — Risk-Coverage Abstention Curve (Hof Outer-Lateral)</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Silent flips stay near <span class="font-mono text-emerald-300">0.00%</span> up to 85% retention vs. CV-Kalman's <span class="font-mono text-rose-300">6.21%</span> blind floor.</p>
+            </div>
+            <span class="text-[10px] font-mono px-2 py-1 rounded-md bg-violet-500/15 text-violet-300 border border-violet-500/30">AUROC 0.974 • PR 0.366 (22×)</span>
+          </div>
+          <div class="chart-canvas rounded-2xl bg-[#070b17] border border-slate-800 p-2">
+            <svg id="figA2Svg" viewBox="0 0 540 350" class="w-full h-auto block"></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table 1A -->
+      <div class="glass-card rounded-3xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h3 class="text-base font-bold text-white">Table 1A — KUL-DT-T Strictly Causal Reconstruction Under 0.50 s Limb-Swap</h3>
+          <span id="tbl1aTag" class="text-xs font-mono text-emerald-300">Native 100 Hz • N = 593 Turns, 27 Subjects</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-slate-800 text-[11px] font-mono uppercase text-slate-400">
+                <th class="py-3 pr-4">Method</th>
+                <th class="py-3 px-3">Occ MPJPE</th>
+                <th class="py-3 px-3">CoM Vel RMSE (Occ / Reacq)</th>
+                <th class="py-3 px-3">Hof MoS_ML MAE</th>
+                <th class="py-3 pl-3">ML Sign-Flip% (Occ / Reacq)</th>
+              </tr>
+            </thead>
+            <tbody id="table1aBody" class="divide-y divide-slate-800/70 font-mono text-xs tnum"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Table 1B -->
+      <div class="glass-card rounded-3xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h3 class="text-base font-bold text-white">Table 1B — KUL-DT-T 27-Subject LOSO Conformal Calibration &amp; Per-Subject Coverage</h3>
+          <span id="tbl1bTag" class="text-xs font-mono text-cyan-300">Native 100 Hz • M = 500 MC Propagation</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-800 text-[10px] font-mono uppercase text-slate-400">
+                <th class="py-3 pr-2.5">Regime &amp; Calibration</th>
+                <th class="py-3 px-2">PICP 90 / 95</th>
+                <th class="py-3 px-2">Subj PICP90</th>
+                <th class="py-3 px-2">MPIW 90 / 95</th>
+                <th class="py-3 px-2">Brier (CV→MC)</th>
+                <th class="py-3 px-2">ECE</th>
+                <th class="py-3 px-2">AUROC / AUPRC (Lift)</th>
+                <th class="py-3 pl-2">Flip: Raw→Safe (Flag%)</th>
+              </tr>
+            </thead>
+            <tbody id="table1bBody" class="divide-y divide-slate-800/70 font-mono text-[11px] tnum"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 04 — DISCOVERY 1: BELGIUM MIXED-EFFECTS LMM RETENTION
+         ===================================================================== -->
+    <section id="clinical" class="reveal space-y-6">
+      <div>
+        <span class="text-xs font-mono font-semibold uppercase tracking-widest text-rose-400">Section 04 • Discovery 1 — Mixed-Effects Clinical Protection (Belgium)</span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Standard Trackers Erase Real Parkinson's Freezer Turning Differences</h2>
+        <p class="text-sm text-slate-400 mt-1 max-w-4xl">Under Classical Hof outer-lateral MoS<sub>ML</sub>, Freezers exhibit a statistically significant <strong class="text-white">+3.29 cm</strong> cautious <em>en-bloc</em> turning buffer (subject-clustered LMM <code class="font-mono text-emerald-300">p = 0.0107</code> — driven by <code class="font-mono text-slate-300">-32.7°/s</code> slower peak yaw rate, <code class="font-mono text-slate-300">-6.1 cm/s</code> CoM speed, and <code class="font-mono text-slate-300">+7.3%</code> double-limb support; Crenna 2007, Spildooren 2013/2019, Mellone 2016, Watson 2021). Both World CV-Kalman (<code class="font-mono text-rose-300">p = 0.112</code>) and Gated+Damped World CV (<code class="font-mono text-rose-300">p = 0.244</code>) erase it completely — while Turn-IMM preserves it faithfully (<code class="font-mono text-emerald-300">p = 0.0095</code>, subject <code class="font-mono text-cyan-300">ρ = 0.966</code>). <a href="figures.html#fig3" class="text-emerald-400 hover:underline font-semibold">See real 300 DPI plot →</a></p>
+      </div>
+
+      <div id="phantomCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="glass-card rounded-3xl p-5">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-base font-bold text-white">Figure B1 — KUL Subject-Level Retention (n = 27)</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Turn-IMM hugs y = x (<span class="font-mono text-emerald-300">ρ = 0.966, MAE 0.73 cm</span>); CV-Kalman collapses flat (<span class="font-mono text-amber-300">ρ = 0.350, MAE 6.30 cm</span>).</p>
+            </div>
+            <span class="text-[10px] font-mono px-2 py-1 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">100 Hz</span>
+          </div>
+          <div class="chart-canvas rounded-2xl bg-[#070b17] border border-slate-800 p-2">
+            <svg id="figB1Svg" viewBox="0 0 540 350" class="w-full h-auto block"></svg>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-3xl p-5">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-base font-bold text-white">Figure B2 — 4-Method Frame-Rate Robustness (N = 593)</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Turn-IMM beats Spline, World CV, and Gated World CV by &gt;2.5× even at 33.3 Hz clinic video rate (<span class="font-mono text-cyan-300">1.84 cm</span>).</p>
+            </div>
+            <span class="text-[10px] font-mono px-2 py-1 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">100 vs 33.3 Hz</span>
+          </div>
+          <div class="chart-canvas rounded-2xl bg-[#070b17] border border-slate-800 p-2">
+            <svg id="figB2Svg" viewBox="0 0 540 350" class="w-full h-auto block"></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-3xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h3 class="text-base font-bold text-white">Table 2 — KUL-DT-T Subject Retention &amp; Sherman–Morrison REML LMM Audit</h3>
+          <span id="tbl2Tag" class="text-xs font-mono text-rose-300">Native 100 Hz • 27 Subjects (13 Freezers / 14 Non-Freezers)</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-800 text-[10.5px] font-mono uppercase text-slate-400">
+                <th class="py-3 pr-3">Method</th>
+                <th class="py-3 px-2.5">Subj ρ</th>
+                <th class="py-3 px-2.5">Subj MAE</th>
+                <th class="py-3 px-2.5">FoG / Non-FoG Mean</th>
+                <th class="py-3 px-2.5">LMM β ± SE (cm)</th>
+                <th class="py-3 px-2.5">LMM LRT p (ICC)</th>
+                <th class="py-3 pl-2.5">Clinical Verdict</th>
+              </tr>
+            </thead>
+            <tbody id="table2Body" class="divide-y divide-slate-800/70 font-mono text-[11.5px] tnum"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 05 — TWO-CONTINENT EXTERNAL VALIDATION (EMORY E-LC, USA)
+         ===================================================================== -->
+    <section id="crosssite" class="reveal space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-mono font-semibold uppercase tracking-widest text-cyan-400">Section 05 • External Two-Continent Validation (USA)</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Emory Levodopa Challenge (E-LC): Zero-Shot Frozen Filter &amp; LMM Proof</h2>
+          <p class="text-sm text-slate-400 mt-1 max-w-3xl">Every single Turn-IMM filter parameter was frozen on Belgium (<code class="font-mono text-slate-300">KUL-DT-T</code>) and evaluated across 561 glitch-free turning bouts from 57 unseen US patients at 120 Hz and 30.0 Hz. <a href="figures.html#fig5" class="text-cyan-400 hover:underline font-semibold">See real 300 DPI plot →</a></p>
+        </div>
+
+        <div class="surface-pill inline-flex items-center bg-slate-900/90 border border-slate-700/70 rounded-full p-1 text-xs font-mono self-start sm:self-auto">
+          <button id="elcRateHigh" onclick="setGlobalRate('high')" class="px-3.5 py-1.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-semibold transition">Native 120 Hz</button>
+          <button id="elcRateLow" onclick="setGlobalRate('low')" class="px-3.5 py-1.5 rounded-full text-slate-400 hover:text-white border border-transparent font-semibold transition">Video 30.0 Hz</button>
+        </div>
+      </div>
+
+      <!-- Data Integrity Banner -->
+      <div class="glass-card rounded-3xl p-5 border-amber-500/35 bg-amber-950/20">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <div class="lg:col-span-7 space-y-2">
+            <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
+              CARE-PD DATA-INTEGRITY AUDIT • 0 RAW GLITCHES • 2 DUPLICATE WALKS EXCLUDED
+            </div>
+            <h3 class="text-lg font-bold text-white">Bypassed 36.8° Yaw-Coupled Roll Defect in Canonical E-LC + Local Bout Floor Reference</h3>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              We audited and bypassed a 36.8° pelvic roll tilt in <code class="font-mono text-rose-300">E-LC_canonical.pkl</code> by switching to native gravity-aligned <code class="font-mono text-emerald-300">E-LC.pkl</code> (3.9° upright, 160 unique walks, 561 clean turning bouts) and computing local turning-bout floor heights to eliminate 60-second TUG floor drift.
+            </p>
+          </div>
+          <div class="lg:col-span-5 space-y-2.5 font-mono text-xs">
+            <div>
+              <div class="flex justify-between mb-1"><span class="text-rose-300">E-LC_canonical.pkl (Defect)</span><span class="text-rose-400 font-bold">36.8°</span></div>
+              <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden"><div class="h-full bg-rose-500 rounded-full" style="width: 92%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between mb-1"><span class="text-emerald-300">Native E-LC.pkl (Gravity +Y)</span><span class="text-emerald-400 font-bold">3.9°</span></div>
+              <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden"><div class="h-full bg-emerald-500 rounded-full" style="width: 10%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between mb-1"><span class="text-cyan-300">KUL-DT-T Reference</span><span class="text-cyan-400 font-bold">3.1°</span></div>
+              <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden"><div class="h-full bg-cyan-500 rounded-full" style="width: 8%"></div></div>
+            </div>
+            <div class="pt-1 flex justify-between text-[10px] text-slate-400 border-t border-slate-800">
+              <span>PD-FOG: 380 • NoFOG: 135 • Non-PD: 46</span>
+              <span>OFF: 165 • ON: 396 (17 Paired)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="glass-card rounded-3xl p-5">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-base font-bold text-white">Figure C1 — Two-Continent 4-Method Generalization</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Frozen Turn-IMM cuts MAE by <span class="font-mono text-emerald-300">66%</span> on E-LC 120 Hz (<span class="font-mono text-emerald-300">2.67 cm</span> vs 7.77 CV / 7.40 Gated-CV).</p>
+            </div>
+            <span class="text-[10px] font-mono px-2 py-1 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">N = 1,154</span>
+          </div>
+          <div class="chart-canvas rounded-2xl bg-[#070b17] border border-slate-800 p-2">
+            <svg id="figC1Svg" viewBox="0 0 540 350" class="w-full h-auto block"></svg>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-3xl p-5">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-base font-bold text-white">Figure C2 — Zero-Shot Cross-Site Reliability on E-LC</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Zero-Shot KUL→E-LC hits <span class="font-mono text-emerald-300">ECE = 0.003</span> &amp; <span class="font-mono text-cyan-300">AUROC = 0.996</span> across 561 unseen US bouts.</p>
+            </div>
+            <span class="text-[10px] font-mono px-2 py-1 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">N = 561</span>
+          </div>
+          <div class="chart-canvas rounded-2xl bg-[#070b17] border border-slate-800 p-2">
+            <svg id="figC2Svg" viewBox="0 0 540 350" class="w-full h-auto block"></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Discovery 2: Levodopa LMM + Gated-CV Double Failure -->
+      <div class="space-y-4">
+        <div>
+          <span class="text-xs font-mono font-semibold uppercase tracking-widest text-amber-400">Discovery 2 — Mixed-Effects Levodopa OFF vs ON Audit (USA)</span>
+          <h3 class="text-xl font-bold text-white mt-0.5">World CV-Kalman Erases Levodopa Effects; Gated-CV Inflates Variance &amp; Induces a 30 Hz False Positive</h3>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Ground-truth E-LC turning exhibits a real Levodopa OFF vs ON stability effect (<code class="font-mono text-cyan-300">Full LMM β = +1.40 cm, p = 6.65e-4</code>; <code class="font-mono text-cyan-300">Paired-17 Within-Subj LMM β = +1.14 cm, p = 0.0043</code>; Mundlak <code class="font-mono text-slate-300">β_w = +1.12 / β_b = +4.24 cm</code>) while collapsed 17-subject Wilcoxon is null (<code class="font-mono text-slate-300">p = 0.611 / 0.548</code>, right-skewed median -0.18 cm). World CV-Kalman erases BOTH full and paired-17 LMMs (<code class="font-mono text-rose-300">p = 0.076 / 0.103</code>; individual drug-response <code class="font-mono text-rose-300">Δρ = -0.039</code>); Gated-CV inflates SE by +71–107%, inverts drug responses (<code class="font-mono text-rose-300">Δρ = -0.252</code>), and invents a <strong class="text-amber-300">Type I false-positive Wilcoxon (p = 0.023) at 30 Hz</strong>; frozen Turn-IMM recovers <strong class="text-emerald-300" id="elcSubjRhoInline">ρ = 0.963</strong>, preserves both Mundlak components, and tracks individual drug response at <strong class="text-emerald-300">Δρ = +0.907 (120 Hz) / +0.870 (30 Hz)</strong>.</p>
+        </div>
+        <div id="medAuditCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5"></div>
+        <div class="rounded-2xl p-3.5 bg-emerald-950/20 border border-emerald-500/30 text-xs text-slate-300 leading-relaxed">
+          <strong class="text-emerald-300 font-mono">Mundlak Within–Between &amp; Paired-17 Breakdown (17 Paired Subjects, 273 Bouts: 150 OFF / 123 ON):</strong>
+          Decomposing E-LC into pure within-subject drug shifts (<code class="font-mono text-white">β_within</code>) and between-subject severity (<code class="font-mono text-white">β_between</code>) confirms no hidden confounding: Ground Truth (<code class="font-mono text-cyan-300">+1.12 / +4.24 cm, p = 0.0088 / 0.0018</code>) is faithfully recovered by frozen Turn-IMM (<code class="font-mono text-emerald-300">+1.45 / +4.49 cm, p = 6.17e-4 / 0.0013; ΔMAE = 0.47 cm</code>), whereas World CV-Kalman erases both (<code class="font-mono text-rose-300">p = 0.082 / 0.670; ΔMAE = 2.71 cm</code>) and Gated-CV doubles within-subject bias (<code class="font-mono text-amber-300">ΔMAE = 4.12 cm</code>).
+        </div>
+      </div>
+
+      <!-- Table 3A & 3B -->
+      <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-6">
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="text-base font-bold text-white">Table 3A — External E-LC Deterministic &amp; Subject Retention Audit (n = 57)</h3>
+            <span id="tbl3aTag" class="text-xs font-mono text-cyan-300">Native 120 Hz • N = 561 Glitch-Free Bouts</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-800 text-[10.5px] font-mono uppercase text-slate-400">
+                  <th class="py-2.5 pr-3">Method</th>
+                  <th class="py-2.5 px-2.5">Occ MPJPE</th>
+                  <th class="py-2.5 px-2.5">Vel RMSE (Occ / Reacq)</th>
+                  <th class="py-2.5 px-2.5">Hof MoS_ML MAE</th>
+                  <th class="py-2.5 px-2.5">Flip% (Occ / Reacq)</th>
+                  <th class="py-2.5 px-2.5">Subj ρ (n=57)</th>
+                  <th class="py-2.5 pl-2.5">Subj MAE</th>
+                </tr>
+              </thead>
+              <tbody id="table3aBody" class="divide-y divide-slate-800/70 font-mono text-[11.5px] tnum"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-slate-800 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base font-bold text-white">Table 3B — Zero-Shot KUL→E-LC vs. In-Site 57-Subject LOSO Calibration</h3>
+            <span id="tbl3bTag" class="text-xs font-mono text-emerald-300">Native 120 Hz • M = 500 MC</span>
+          </div>
+
+          <!-- Honest Sensor-Noise Shift Callout -->
+          <div class="rounded-2xl p-3.5 bg-cyan-950/20 border border-cyan-500/30 text-xs text-slate-300 leading-relaxed">
+            <strong class="text-cyan-300 font-mono">Honest Deployment Insight (Sensor-Noise Domain Shift):</strong>
+            Freezing Belgian quantiles zero-shot onto raw 120 Hz US Vicon data maintains <strong class="text-white">AUROC 0.996, ECE 0.003, and 0.00% safe flips</strong>, while raw marker jitter (~2–3 mm vs. pre-smoothed Belgium) dips nominal PICP90 from 90% to <strong class="text-amber-300">82.0%</strong>. Recalibrating just <strong>2 scalar quantiles</strong> in-site on E-LC snaps coverage straight back to <strong class="text-emerald-300">90.1% / 95.0% (0.00% safe flips)</strong>.
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-800 text-[10px] font-mono uppercase text-slate-400">
+                  <th class="py-2.5 pr-2.5">Transfer Regime / Subgroup</th>
+                  <th class="py-2.5 px-2">PICP 90 / 95</th>
+                  <th class="py-2.5 px-2">Subj PICP90</th>
+                  <th class="py-2.5 px-2">MPIW 90 / 95</th>
+                  <th class="py-2.5 px-2">Brier (CV→MC)</th>
+                  <th class="py-2.5 px-2">ECE</th>
+                  <th class="py-2.5 px-2">AUROC / AUPRC (Lift)</th>
+                  <th class="py-2.5 pl-2">Flip: Raw→Safe (Flag%)</th>
+                </tr>
+              </thead>
+              <tbody id="table3bBody" class="divide-y divide-slate-800/70 font-mono text-[11px] tnum"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 06 — ABLATIONS, REALISM AUDITS & INTERACTIVE PHYSICS LAB
+         ===================================================================== -->
+    <section id="ablations" class="reveal space-y-6">
+      <div>
+        <span class="text-xs font-mono font-semibold uppercase tracking-widest text-violet-400">Section 06 • Ablation Honesty, Realism Audits &amp; Physics Simulator</span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Component Ablation &amp; Realistic Monocular Stress Audits (N = 593)</h2>
+        <p class="text-sm text-slate-400 mt-1 max-w-4xl">Isolating exactly what drives the 3× MAE improvement — and stress-testing Turn-IMM under inner-pivot occlusion, heavy 15 mm AR(1) monocular pose noise, and virtual fixed-camera 3D ray-cast self-occlusion. <a href="figures.html#fig4" class="text-amber-400 hover:underline font-semibold">See real 300 DPI ablation plot →</a></p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <!-- Ablation Horizontal Chart -->
+        <div class="lg:col-span-7 glass-card rounded-3xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div>
+                <h3 class="text-base font-bold text-white">Strictly Causal Component Ablation (0.50 s Swap, N = 593)</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Pelvis-Local Rotating Frame + Confidence-Free 3-Tier Anti-Swap Gate drive the <span class="font-mono text-emerald-300">5.38 → 1.59 cm</span> leap; 2-mode IMM adds dynamic turn-covariance adaptation.</p>
+              </div>
+              <span class="text-[10px] font-mono px-2 py-1 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">10 VARIANTS</span>
+            </div>
+            <div class="chart-canvas rounded-2xl bg-[#070b17] border border-slate-800 p-2">
+              <svg id="figAblationSvg" viewBox="0 0 540 305" class="w-full h-auto block"></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Realism Stress Cards -->
+        <div class="lg:col-span-5 glass-card rounded-3xl p-5 flex flex-col justify-between gap-3">
+          <div>
+            <span class="text-[11px] font-mono font-bold uppercase text-amber-400">Beyond Synthetic Swaps • 593 Turns</span>
+            <h3 class="text-base font-bold text-white mt-0.5">Realistic Monocular &amp; Geometry Stress Audits</h3>
+          </div>
+
+          <div class="space-y-2.5 font-mono text-xs tnum">
+            <div class="surface-subtle rounded-xl p-3 bg-slate-900/75 border border-emerald-500/30">
+              <div class="flex items-center justify-between">
+                <span class="font-sans font-bold text-white">Virtual Fixed-Camera 3D Ray-Cast + 10 mm AR(1)</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">591/593 TURNS</span>
+              </div>
+              <div class="mt-1.5 flex items-baseline justify-between">
+                <span class="text-lg font-extrabold text-emerald-300">3.52 cm</span>
+                <span class="text-[11px] text-slate-400">vs 4.56 Gated • 5.08 CV • 5.56 Spline</span>
+              </div>
+              <div class="text-[10px] text-slate-400 mt-0.5">Naturally triggered by pelvis/thigh ray intersection (mean 1.27 s occ)</div>
+            </div>
+
+            <div class="surface-subtle rounded-xl p-3 bg-slate-900/75 border border-slate-800">
+              <div class="flex items-center justify-between">
+                <span class="font-sans font-bold text-white">15 mm AR(1) 22-Joint Pose Jitter + Swap</span>
+                <span class="text-[10px] text-cyan-300 font-bold">MONOCULAR NOISE</span>
+              </div>
+              <div class="mt-1 flex items-baseline justify-between">
+                <span class="text-lg font-extrabold text-cyan-300">3.99 cm</span>
+                <span class="text-[11px] text-slate-400">vs 6.43 Spline • 6.60 Gated • 6.74 CV</span>
+              </div>
+            </div>
+
+            <div class="surface-subtle rounded-xl p-3 bg-slate-900/75 border border-slate-800">
+              <div class="flex items-center justify-between">
+                <span class="font-sans font-bold text-white">Inner-Pivot Leg Occlusion (0.50 s)</span>
+                <span class="text-[10px] text-violet-300 font-bold">86.9 mm MPJPE</span>
+              </div>
+              <div class="mt-1 flex items-baseline justify-between">
+                <span class="text-lg font-extrabold text-violet-300">1.76 cm</span>
+                <span class="text-[11px] text-slate-400">vs 3.32 Gated • 4.46 CV • 4.99 Spline</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 pt-1 text-center">
+              <div class="surface-subtle rounded-lg p-2 bg-slate-900/70 border border-slate-800">
+                <div class="text-[9.5px] text-slate-400">0.25→0.75s</div>
+                <div class="text-xs font-bold text-emerald-300 mt-0.5">0.90→2.90</div>
+              </div>
+              <div class="surface-subtle rounded-lg p-2 bg-slate-900/70 border border-slate-800">
+                <div class="text-[9.5px] text-slate-400">GLITCH-FREE</div>
+                <div class="text-xs font-bold text-white mt-0.5">1.58 vs 1.59</div>
+              </div>
+              <div class="surface-subtle rounded-lg p-2 bg-slate-900/70 border border-slate-800">
+                <div class="text-[9.5px] text-slate-400">±10% ANTHRO</div>
+                <div class="text-xs font-bold text-white mt-0.5">1.54–1.65 cm</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NEW: Reviewer-2 Adversarial Stress Suite (Overconfident Swap 0.95 + 10° AR(1) Pelvis-Yaw Jitter) -->
+      <div class="glass-card rounded-3xl p-5 sm:p-6 border-rose-500/30 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-rose-400">Adversarial CV &amp; Pelvis-Frame Stress Tests • N = 593 KUL-DT-T + Zero-Shot E-LC</span>
+            <h3 class="text-lg sm:text-xl font-bold text-white mt-0.5">Overconfident Limb-Swaps (conf = 0.95 Flat) &amp; 10° AR(1) Pelvis-Yaw Jitter</h3>
+            <p class="text-xs sm:text-sm text-slate-400 mt-0.5 max-w-4xl">Tests confidence-blind detection (zero confidence drop during occlusion) and hip-axis fragility via stationary <code class="font-mono text-slate-300">10° AR(1) (φ = 0.92)</code> rotational jitter. Confidence-coupled <code class="font-mono text-rose-300">Gated-CV</code> collapses to <code class="font-mono text-rose-300">5.57–7.27 cm</code>, whereas Turn-IMM's contralateral-directed whole-leg CUSUM &amp; zero-lag hip+shoulder yaw fusion maintain sub-2.4 cm accuracy.</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[10.5px] font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">ZERO-LAG + 0.0 LEAK</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 font-mono text-xs tnum">
+          <div class="surface-subtle rounded-2xl p-3.5 bg-slate-900/80 border border-emerald-500/30">
+            <div class="text-[10px] text-emerald-300 font-bold">OVERCONFIDENT SMOOTH (0.95)</div>
+            <div class="text-2xl font-extrabold text-white mt-1">1.78 cm</div>
+            <div class="text-[11px] text-slate-400 mt-1">vs 4.46 Spl • 5.57 GCV • 5.58 CV</div>
+            <div class="text-[10px] text-emerald-300 mt-1">-68% MAE • 2.11% Flip • 118.8 mm</div>
+          </div>
+
+          <div class="surface-subtle rounded-2xl p-3.5 bg-slate-900/80 border border-cyan-500/30">
+            <div class="text-[10px] text-cyan-300 font-bold">OVERCONFIDENT HARD (0.95)</div>
+            <div class="text-2xl font-extrabold text-white mt-1">1.37 cm</div>
+            <div class="text-[11px] text-slate-400 mt-1">vs 5.37 Spl • 7.27 GCV • 7.31 CV</div>
+            <div class="text-[10px] text-cyan-300 mt-1">-81% MAE • 1.20% Flip • 106.3 mm</div>
+          </div>
+
+          <div class="surface-subtle rounded-2xl p-3.5 bg-slate-900/80 border border-violet-500/30">
+            <div class="text-[10px] text-violet-300 font-bold">10° AR(1) PELVIS-YAW</div>
+            <div class="text-2xl font-extrabold text-white mt-1">2.20 cm</div>
+            <div class="text-[11px] text-slate-400 mt-1">vs 5.08 Spl • 5.56 GCV • 5.80 CV</div>
+            <div class="text-[10px] text-violet-300 mt-1">Heading MAE 7.97° → 5.15° (-35%)</div>
+          </div>
+
+          <div class="surface-subtle rounded-2xl p-3.5 bg-slate-900/80 border border-slate-700/80">
+            <div class="text-[10px] text-amber-300 font-bold">WHOLE-BODY 10° YAW</div>
+            <div class="text-2xl font-extrabold text-white mt-1">3.27 cm</div>
+            <div class="text-[11px] text-slate-400 mt-1">vs 5.39 CV • 5.53 GCV • 5.63 Spl</div>
+            <div class="text-[10px] text-amber-300 mt-1">Reacq Vel 6.7 vs 25.3 cm/s</div>
+          </div>
+
+          <div class="surface-subtle rounded-2xl p-3.5 bg-slate-900/80 border border-rose-500/35">
+            <div class="text-[10px] text-rose-300 font-bold">COMBINED (0.95 + 10° YAW)</div>
+            <div class="text-2xl font-extrabold text-white mt-1">2.34 cm</div>
+            <div class="text-[11px] text-slate-400 mt-1">vs 5.14 Spl • 5.94 GCV • 5.95 CV</div>
+            <div class="text-[10px] text-rose-300 mt-1">E-LC Zero-Shot: 3.58 vs 8.68 cm</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NEW: Two-Continent 2-Mode Turn-IMM vs. 1-Mode Pelvis-Local KF Probabilistic Audit -->
+      <div class="glass-card rounded-3xl p-5 sm:p-6 border-cyan-500/30 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-cyan-400">2-Mode IMM vs. 1-Mode Pelvis-Local KF Audit • N = 1,154 Turns</span>
+            <h3 class="text-lg sm:text-xl font-bold text-white mt-0.5">Where 2×2 IMM Earns Its Keep: Yaw-Rate Physics, Tail Sharpness &amp; Cross-Site Generalization</h3>
+            <p class="text-xs sm:text-sm text-slate-400 mt-0.5 max-w-4xl">Transparent head-to-head comparison (<code class="font-mono text-slate-300">run_imm_vs_1mode_audit.py</code>). On pre-smoothed home cohort <code class="font-mono text-slate-300">KUL-DT-T</code>, <code class="font-mono text-slate-300">1-Mode</code> ties point MAE (<code class="font-mono text-emerald-300">1.56 vs 1.59 cm</code>) because the Pelvis-Local frame + Tier-2 Gate drives the core fix; on unseen US patients (<code class="font-mono text-slate-300">E-LC</code>) and angular dynamics, full <code class="font-mono text-cyan-300">2×2</code> IMM wins decisively for just <code class="font-mono text-slate-300">+0.05 ms/fr</code>.</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[10.5px] font-mono font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/35">+0.05 ms/fr OVERHEAD</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 font-mono text-xs tnum">
+          <div class="surface-subtle rounded-2xl p-3.5 bg-slate-900/80 border border-cyan-500/30">
+            <div class="text-[10px] text-cyan-300 font-bold">UNSEEN USA E-LC (120 / 30 Hz)</div>
+            <div class="text-2xl font-extrabold text-white mt-1">2.67 / 2.80 cm</div>
+            <div class="text-[11px] text-slate-400 mt-1">vs 2.84 / 2.99 (2P+1L) • 2.80 / 2.95 (1P+1L)</div>
+            <div class="text-[10px] text-cyan-300 mt-1">Subj ρ: 0.963 vs 0.917 (30Hz: 0.926 vs 0.874)</div>
+          </div>
+
+          <div class="surface-subtle rounded-2xl p-3.5 bg-slate-900/80 border border-emerald-500/30">
+            <div class="text-[10px] text-emerald-300 font-bold">PELVIS YAW-RATE RMSE</div>
+            <div class="text-2xl font-extrabold text-white mt-1">-21% to -32%</div>
+            <div class="text-[11px] text-slate-400 mt-1">KUL: 20.64 vs 26.14°/s • Q4: 31.37 vs 39.74°/s</div>
+            <div class="text-[10px] text-emerald-300 mt-1">E-LC: 16.84 vs 24.53°/s (30Hz: 15.77 vs 23.36°/s)</div>
+          </div>
+
+          <div class="surface-subtle rounded-2xl p-3.5 bg-slate-900/80 border border-violet-500/30">
+            <div class="text-[10px] text-violet-300 font-bold">CONFORMAL SHARPNESS (MPIW)</div>
+            <div class="text-2xl font-extrabold text-white mt-1">11.43 / 16.02</div>
+            <div class="text-[11px] text-slate-400 mt-1">E-LC 120Hz LOSO 90/95% vs 12.62 / 19.36 cm</div>
+            <div class="text-[10px] text-violet-300 mt-1">KUL 95% Tail Width: 10.45 vs 12.02 cm (-13%)</div>
+          </div>
+
+          <div class="surface-subtle rounded-2xl p-3.5 bg-slate-900/80 border border-amber-500/30">
+            <div class="text-[10px] text-amber-300 font-bold">TRANSPARENT KUL NUANCE</div>
+            <div class="text-2xl font-extrabold text-white mt-1">1.59 vs 1.56 cm</div>
+            <div class="text-[11px] text-slate-400 mt-1">Home cohort point MAE ties 1-Mode KF (1.56–1.60)</div>
+            <div class="text-[10px] text-amber-300 mt-1">Cross-site transfer proves 2×2 IMM prevents overfit</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive XCoM–BoS Physics Radar & Uncertainty Simulator -->
+      <div id="physics" class="glass-card rounded-3xl p-5 sm:p-7">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
+          <div>
+            <span class="text-xs font-mono font-semibold uppercase tracking-widest text-violet-400">Interactive Uncertainty Intuition Lab</span>
+            <h3 class="text-xl sm:text-2xl font-bold text-white mt-1">Same +4.0 cm Outer-Lateral Estimate. Radically Different Clinical Trust.</h3>
+            <p class="text-sm text-slate-400 mt-1 max-w-3xl">Slide occlusion duration from 0 to 25 frames (at 30 FPS) to watch the 90%/95% conformal XCoM ellipse expand across the outer-lateral Base-of-Support boundary.</p>
+          </div>
+          <button id="btnAutoPulse" onclick="toggleAutoPulse()" class="no-print self-start lg:self-auto inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">
+            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            Auto-Pulse Occlusion
+          </button>
+        </div>
+
+        <div class="surface-subtle grid grid-cols-1 lg:grid-cols-12 gap-4 items-center p-4 rounded-2xl bg-slate-950/75 border border-slate-800 mb-6">
+          <div class="lg:col-span-6 space-y-2">
+            <div class="flex items-center justify-between text-xs font-mono">
+              <label for="occSlider" class="text-slate-300 font-semibold">Pivot Limb Occlusion Duration</label>
+              <span id="simFramesLbl" class="text-emerald-300 font-bold tnum">12 frames (0.40 s)</span>
+            </div>
+            <input id="occSlider" type="range" min="0" max="25" value="12" step="1" oninput="updatePhysicsLab(this.value)" class="neon-slider w-full" />
+            <div class="flex justify-between text-[10px] font-mono text-slate-500">
+              <span>0 f (Visible)</span>
+              <span>10 f (0.33 s)</span>
+              <span>15 f (0.50 s Gate)</span>
+              <span>25 f (0.83 s)</span>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 grid grid-cols-3 gap-3 text-center font-mono tnum">
+            <div class="surface-subtle p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
+              <div class="text-[10px] text-slate-400">90% CI HALF-WIDTH</div>
+              <div id="simWidth90" class="text-sm sm:text-base font-bold text-cyan-300 mt-0.5">±5.1 cm</div>
+            </div>
+            <div class="surface-subtle p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
+              <div class="text-[10px] text-slate-400">P(MoS_ML &lt; 0)</div>
+              <div id="simRiskPct" class="text-sm sm:text-base font-bold text-rose-300 mt-0.5">10.4%</div>
+            </div>
+            <div class="surface-subtle p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
+              <div class="text-[10px] text-slate-400">GATE DECISION</div>
+              <div id="simVerdict" class="text-xs sm:text-sm font-bold text-rose-300 mt-1">ABSTAIN</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="text-sm font-bold text-white">Top-Down Base-of-Support &amp; XCoM Covariance Radar</h4>
+              <span class="text-[11px] font-mono text-slate-400">Fixed XCoM = +4.0 cm</span>
+            </div>
+            <div class="chart-canvas rounded-2xl bg-[#070b17] border border-slate-800 p-2">
+              <svg id="simRadarSvg" viewBox="0 0 500 300" class="w-full h-auto block"></svg>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="text-sm font-bold text-white">Posterior Hof MoS_ML Density &amp; Instability Tail</h4>
+              <span class="text-[11px] font-mono text-rose-300">Shaded Red = MoS &lt; 0</span>
+            </div>
+            <div class="chart-canvas rounded-2xl bg-[#070b17] border border-slate-800 p-2">
+              <svg id="simPdfSvg" viewBox="0 0 500 215" class="w-full h-auto block"></svg>
+            </div>
+            <p id="simNote" class="mt-3 text-xs text-slate-400 leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 07 — BIT-EXACT CAUSALITY & SINGLE-CORE STREAMING LATENCY
+         ===================================================================== -->
+    <section id="latency" class="reveal space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-mono font-semibold uppercase tracking-widest text-amber-400">Section 07 • Verified Causality &amp; Edge Speed</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Bit-Exact 0.0 Causality Proof &amp; Single-Core Streaming Latency</h2>
+          <p class="text-sm text-slate-400 mt-1 max-w-3xl">Timed strictly frame-by-frame (<code class="font-mono text-slate-300">TurnIMMOnlineTracker.step()</code> + <code class="font-mono text-slate-300">propagate_mc_mos_frame()</code>) on 1 ARM64 CPU thread. Perturbing all future frames by +99 m produces <strong class="text-emerald-300">bit-exact 0.0 difference</strong> across every state, covariance, floor, and MC output.</p>
+        </div>
+
+        <div class="surface-pill inline-flex items-center bg-slate-900/90 border border-slate-700/70 rounded-full p-1 text-xs font-mono self-start sm:self-auto">
+          <button id="mcBtn100" onclick="selectMcLatency(100)" class="px-3 py-1.5 rounded-full text-slate-400 hover:text-white border border-transparent font-semibold transition">M = 100</button>
+          <button id="mcBtn250" onclick="selectMcLatency(250)" class="px-3 py-1.5 rounded-full text-slate-400 hover:text-white border border-transparent font-semibold transition">M = 250</button>
+          <button id="mcBtn500" onclick="selectMcLatency(500)" class="px-3 py-1.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-semibold transition">M = 500 (Paper)</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="glass-card rounded-2xl p-4 border-emerald-500/35">
+          <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 mb-1.5">
+            <span>STREAMING MEAN / P95</span>
+            <span id="latParticleTag" class="text-emerald-400">M = 500</span>
+          </div>
+          <div id="latMeanVal" class="text-2xl sm:text-3xl font-extrabold text-emerald-300 font-mono tnum">1.114 ms</div>
+          <div id="latP95Sub" class="mt-1 text-xs text-slate-400 font-mono tnum">P95: 1.141 ms • Median: 1.110 ms</div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 border-cyan-500/35">
+          <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 mb-1.5">
+            <span>REAL-TIME HEADROOM</span>
+            <span id="latFpsBadge" class="text-cyan-400">120 Hz</span>
+          </div>
+          <div id="latHeadroomVal" class="text-2xl sm:text-3xl font-extrabold text-cyan-300 font-mono tnum">7.5× RT</div>
+          <div id="latBudgetSub" class="mt-1 text-xs text-slate-400 font-mono tnum">Uses 13.4% of 8.33 ms/frame budget</div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4">
+          <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 mb-1.5">
+            <span>SINGLE-CORE THROUGHPUT</span>
+            <span class="text-violet-400">ARM64</span>
+          </div>
+          <div id="latThroughputVal" class="text-2xl sm:text-3xl font-extrabold text-white font-mono tnum">897.4 Hz</div>
+          <div id="latFramesSub" class="mt-1 text-xs text-slate-400 font-mono tnum">14,400 frames • Pure NumPy CPU</div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 border-emerald-500/40 bg-emerald-950/20">
+          <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 mb-1.5">
+            <span>CAUSALITY AUDIT</span>
+            <span class="text-emerald-400">VERIFIED</span>
+          </div>
+          <div class="text-2xl sm:text-3xl font-extrabold text-emerald-300 font-mono tnum">0.0 Leak</div>
+          <div class="mt-1 text-xs text-slate-400 font-mono tnum">+99 m future perturbation test</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <div class="lg:col-span-5 glass-card rounded-3xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div>
+                <h3 class="text-base font-bold text-white">Figure D — Frame-by-Frame Stage Breakdown</h3>
+                <p id="latChartSub" class="text-xs text-slate-400 mt-0.5">Closed-form 3×3 solver cuts Turn-IMM to 0.51–0.52 ms/frame.</p>
+              </div>
+              <span class="text-[10px] font-mono px-2 py-1 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30">1 THREAD</span>
+            </div>
+            <div class="chart-canvas rounded-2xl bg-[#070b17] border border-slate-800 p-2">
+              <svg id="figLatencySvg" viewBox="0 0 460 300" class="w-full h-auto block"></svg>
+            </div>
+          </div>
+          <div class="mt-3 flex flex-wrap items-center gap-3 text-[11px] font-mono text-slate-400">
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-2.5 rounded-sm bg-emerald-500"></span>Turn-IMM (~0.51–0.52 ms)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-2.5 rounded-sm bg-sky-500"></span>MC Prop. (0.30–0.60 ms)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-2.5 rounded-sm bg-amber-500"></span>CV-Kalman (0.06 ms)</span>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 glass-card rounded-3xl p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="text-base font-bold text-white">Table 4 — Complete Single-Core Streaming Latency Audit</h3>
+            <span id="tbl4Tag" class="text-xs font-mono text-amber-300">120 Hz MoCap • Budget 8.33 ms/fr • 14,400 Frames</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-800 text-[10.5px] font-mono uppercase text-slate-400">
+                  <th class="py-2.5 pr-3">Stage / Streaming Pipeline</th>
+                  <th class="py-2.5 px-2">Mean</th>
+                  <th class="py-2.5 px-2">Median</th>
+                  <th class="py-2.5 px-2">P95</th>
+                  <th class="py-2.5 px-2">Throughput</th>
+                  <th class="py-2.5 pl-2 text-right">RT Headroom</th>
+                </tr>
+              </thead>
+              <tbody id="table4Body" class="divide-y divide-slate-800/70 font-mono text-[11.5px] tnum"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 08 — ARCHITECTURE, GUARDRAILS & NEXT STEPS
+         ===================================================================== -->
+    <section id="architecture" class="reveal space-y-6">
+      <div>
+        <span class="text-xs font-mono font-semibold uppercase tracking-widest text-emerald-400">Section 08 • Contributions &amp; Scientific Guardrails</span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Four Pillars, Novelty Positioning &amp; Clinical Scope</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="glass-card rounded-2xl p-5 border-t-2 border-t-emerald-400">
+          <div class="text-xs font-mono text-emerald-400 font-semibold">PILLAR 01</div>
+          <h3 class="text-base font-bold text-white mt-1">Strictly Causal Turn-IMM</h3>
+          <p class="text-xs text-slate-400 mt-2 leading-relaxed">Frame-by-frame rotating pelvis-local tracker with confidence-free contralateral CUSUM + zero-lag hip/shoulder yaw fusion (0.0 leak, 907 Hz).</p>
+        </div>
+        <div class="glass-card rounded-2xl p-5 border-t-2 border-t-cyan-400">
+          <div class="text-xs font-mono text-cyan-400 font-semibold">PILLAR 02</div>
+          <h3 class="text-base font-bold text-white mt-1">Hof Outer-Lateral MC</h3>
+          <p class="text-xs text-slate-400 mt-2 leading-relaxed">Vectorized M=500 Monte Carlo propagation of 22-joint posteriors through Classical Hof (2005/2008) outer-lateral Soft-BoS + split conformal abstention.</p>
+        </div>
+        <div class="glass-card rounded-2xl p-5 border-t-2 border-t-violet-400">
+          <div class="text-xs font-mono text-violet-400 font-semibold">PILLAR 03</div>
+          <h3 class="text-base font-bold text-white mt-1">Two-Continent LMM Proof</h3>
+          <p class="text-xs text-slate-400 mt-2 leading-relaxed">Proves across 1,154 turns &amp; 84 subjects that World CV erases real clinical LMM findings on both continents while Turn-IMM preserves both (ρ up to 0.966).</p>
+        </div>
+        <div class="glass-card rounded-2xl p-5 border-t-2 border-t-amber-400">
+          <div class="text-xs font-mono text-amber-400 font-semibold">PILLAR 04</div>
+          <h3 class="text-base font-bold text-white mt-1">Adversarial &amp; Realism Audits</h3>
+          <p class="text-xs text-slate-400 mt-2 leading-relaxed">Wins across conf=0.95 overconfident swaps, 10° AR(1) pelvis-yaw jitter, 15 mm pose noise, inner-pivot occlusion, and virtual 3D ray-cast (591/593 turns).</p>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-emerald-500/30">
+        <div class="space-y-1">
+          <div class="text-xs font-mono font-bold text-emerald-300 uppercase">Clinical Scope &amp; Reproducibility</div>
+          <p class="text-xs text-slate-300 max-w-3xl leading-relaxed">
+            <strong>Disclaimer:</strong> Model-derived Margin of Stability distributions and boundary-crossing probabilities P(MoS<sub>ML</sub> &lt; 0 | z<sub>1:t</sub>) reflect kinematic estimation uncertainty and are <strong>not</strong> clinical fall-risk diagnoses. All numbers on this page are verified directly against our open-source JSON outputs and 300 DPI plots.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <a href="../index.html#research" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">← Portfolio Home</a>
+          <a href="figures.html" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">View 300 DPI Gallery →</a>
+          <a href="graphical_abstract.html" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">1-Slide Abstract</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-800/80 py-8 mt-8 text-center text-xs text-slate-500 font-mono">
+    SWM Kusal Nirmala • Strictly Causal Turn-IMM Probabilistic Biomechanics • Verified across 1,154 Parkinsonian Turns (CARE-PD) • MIT License
+  </footer>
+
+  <!-- =====================================================================
+       VERIFIED v2.1 DATA & INTERACTIVE SVG VISUALIZATION ENGINE
+       ===================================================================== -->
+  <script>
+    const KUL_DATA = {
+      high: {
+        fpsLabel: '100 Hz',
+        label: 'Native 100 Hz (MoCap)',
+        table1a: [
+          { method: 'Offline Spline*', mpjpe: '187.4 mm', vel: '32.8 / 47.6 cm/s', mae: '4.41 cm', flip: '7.96% / 1.66%', best: false },
+          { method: 'World CV-Kalman', mpjpe: '178.6 mm', vel: '8.4 / 24.7 cm/s', mae: '5.38 cm', flip: '8.32% / 0.94%', best: false },
+          { method: 'Gated+Damped World CV', mpjpe: '179.4 mm', vel: '8.4 / 15.6 cm/s', mae: '5.08 cm', flip: '12.58% / 0.94%', best: false },
+          { method: 'Proposed Turn-IMM', mpjpe: '115.4 mm', vel: '6.1 / 4.2 cm/s', mae: '1.59 cm', flip: '2.24% / 0.46%', best: true },
+        ],
+        table1b: [
+          { name: 'Raw MC (Visible)', picp: '98.4 / 99.3%', subj: '98.3 ± 1.0%', mpiw: '5.7 / 6.8 cm', brier: '0.0033 → 0.0028', ece: '0.003', auroc: '0.948 / 0.294 (99×)', flip: '0.30 → 0.05% (2.4%)', hi: false },
+          { name: 'Raw MC (Occ+Reacq)', picp: '92.6 / 96.2%', subj: '92.8 ± 3.8%', mpiw: '7.4 / 8.9 cm', brier: '0.0621 → 0.0132', ece: '0.010', auroc: '0.974 / 0.366 (22×)', flip: '1.70 → 0.05% (10.2%)', hi: false },
+          { name: 'LOSO Conformal (Visible)', picp: '89.8 / 94.9%', subj: '88.8 ± 4.9%', mpiw: '3.3 / 4.0 cm', brier: '0.0033 → 0.0024', ece: '0.002', auroc: '0.942 / 0.302 (101×)', flip: '0.30 → 0.06% (1.4%)', hi: false },
+          { name: 'LOSO Conformal (Occ+Reacq)', picp: '92.6 / 97.2%', subj: '92.8 ± 4.0%', mpiw: '7.6 / 10.4 cm', brier: '0.0621 → 0.0132', ece: '0.011', auroc: '0.974 / 0.366 (21.6×)', flip: '1.70 → 0.03% (11.4%)', hi: true },
+          { name: 'LOSO Conformal (Occ Only)', picp: '93.1 / 98.1%', subj: '93.4 ± 4.5%', mpiw: '8.1 / 11.1 cm', brier: '0.0832 → 0.0170', ece: '0.015', auroc: '0.966 / 0.367 (16.8×)', flip: '2.19 → 0.03% (14.8%)', hi: true },
+          { name: 'Subgroup: Freezer (Occ+Re)', picp: '92.0 / 97.0%', subj: '92.5 ± 4.9%', mpiw: '7.6 / 10.4 cm', brier: '0.0500 → 0.0087', ece: '0.008', auroc: '0.982 / 0.371 (32.5×)', flip: '1.14 → 0.02% (6.6%)', hi: false },
+          { name: 'Subgroup: Non-Freezer (Occ+Re)', picp: '93.1 / 97.4%', subj: '93.1 ± 2.9%', mpiw: '7.6 / 10.4 cm', brier: '0.0719 → 0.0168', ece: '0.014', auroc: '0.967 / 0.370 (17.2×)', flip: '2.15 → 0.04% (15.2%)', hi: false },
+        ],
+        table2: [
+          { method: 'Ground-Truth', sRho: '1.000', mae: '0.00 cm', means: '+8.57 / +5.29', beta: '+3.29 ± 1.26', p: '0.0107', icc: '0.45', status: 'REFERENCE', kind: 'gt' },
+          { method: 'Offline Spline*', sRho: '0.863', mae: '5.02 cm', means: '+3.33 / +0.48', beta: '+2.85 ± 1.08', p: '0.0099', icc: '0.41', status: 'NON-CAUSAL / BIASED', kind: 'warn' },
+          { method: 'World CV-Kalman', sRho: '0.350', mae: '6.30 cm', means: '+1.13 / +0.06', beta: '+1.04 ± 0.66', p: '0.1117', icc: '0.23', status: 'ERASED (TYPE II)', kind: 'bad' },
+          { method: 'Gated+Damped CV', sRho: '0.180', mae: '6.63 cm', means: '+0.81 / -0.30', beta: '+1.01 ± 0.89', p: '0.2443', icc: '0.23', status: 'ERASED (TYPE II)', kind: 'bad' },
+          { method: 'Turn-IMM (Ours)', sRho: '0.966', mae: '0.73 cm', means: '+8.00 / +4.49', beta: '+3.52 ± 1.32', p: '0.0095', icc: '0.48', status: 'PRESERVED', kind: 'good' },
+        ],
+      },
+      low: {
+        fpsLabel: '33.3 Hz',
+        label: 'Clinical 33.3 Hz (Video Rate)',
+        table1a: [
+          { method: 'Offline Spline*', mpjpe: '180.3 mm', vel: '19.8 / 27.4 cm/s', mae: '4.53 cm', flip: '6.60% / 0.94%', best: false },
+          { method: 'World CV-Kalman', mpjpe: '172.1 mm', vel: '8.3 / 26.1 cm/s', mae: '5.07 cm', flip: '7.64% / 0.94%', best: false },
+          { method: 'Gated+Damped World CV', mpjpe: '173.6 mm', vel: '8.2 / 15.1 cm/s', mae: '4.68 cm', flip: '11.16% / 0.91%', best: false },
+          { method: 'Proposed Turn-IMM', mpjpe: '121.0 mm', vel: '5.8 / 3.7 cm/s', mae: '1.84 cm', flip: '3.03% / 0.46%', best: true },
+        ],
+        table1b: [
+          { name: 'Raw MC (Visible)', picp: '99.5 / 99.6%', subj: '99.4 ± 0.5%', mpiw: '8.4 / 10.1 cm', brier: '0.0028 → 0.0035', ece: '0.006', auroc: '0.963 / 0.313 (98×)', flip: '0.32 → 0.05% (3.9%)', hi: false },
+          { name: 'Raw MC (Occ+Reacq)', picp: '97.3 / 98.9%', subj: '97.3 ± 2.0%', mpiw: '10.8 / 13.2 cm', brier: '0.0577 → 0.0176', ece: '0.025', auroc: '0.970 / 0.374 (17.1×)', flip: '2.19 → 0.03% (17.3%)', hi: false },
+          { name: 'LOSO Conformal (Visible)', picp: '89.8 / 94.8%', subj: '89.2 ± 3.7%', mpiw: '3.5 / 4.4 cm', brier: '0.0028 → 0.0026', ece: '0.002', auroc: '0.941 / 0.340 (106×)', flip: '0.32 → 0.07% (1.5%)', hi: false },
+          { name: 'LOSO Conformal (Occ+Reacq)', picp: '92.2 / 96.9%', subj: '92.4 ± 4.6%', mpiw: '8.6 / 11.6 cm', brier: '0.0577 → 0.0164', ece: '0.018', auroc: '0.967 / 0.376 (17.2×)', flip: '2.19 → 0.07% (14.0%)', hi: true },
+          { name: 'LOSO Conformal (Occ Only)', picp: '92.7 / 97.6%', subj: '92.9 ± 5.3%', mpiw: '9.1 / 12.4 cm', brier: '0.0763 → 0.0213', ece: '0.025', auroc: '0.958 / 0.367 (13.1×)', flip: '2.80 → 0.08% (18.3%)', hi: true },
+          { name: 'Subgroup: Freezer (Occ+Re)', picp: '90.9 / 96.7%', subj: '91.5 ± 5.5%', mpiw: '8.5 / 11.5 cm', brier: '0.0461 → 0.0108', ece: '0.015', auroc: '0.985 / 0.442 (28.1×)', flip: '1.57 → 0.00% (8.0%)', hi: false },
+          { name: 'Subgroup: Non-Freezer (Occ+Re)', picp: '93.2 / 97.2%', subj: '93.1 ± 3.4%', mpiw: '8.6 / 11.7 cm', brier: '0.0671 → 0.0210', ece: '0.020', auroc: '0.955 / 0.352 (13.1×)', flip: '2.68 → 0.13% (18.9%)', hi: false },
+        ],
+        table2: [
+          { method: 'Ground-Truth', sRho: '1.000', mae: '0.00 cm', means: '+8.62 / +5.34', beta: '+3.29 ± 1.25', p: '0.0103', icc: '0.45', status: 'REFERENCE', kind: 'gt' },
+          { method: 'Offline Spline*', sRho: '0.767', mae: '4.54 cm', means: '+3.55 / +1.30', beta: '+2.23 ± 0.94', p: '0.0197', icc: '0.37', status: 'NON-CAUSAL / BIASED', kind: 'warn' },
+          { method: 'World CV-Kalman', sRho: '0.456', mae: '5.84 cm', means: '+1.70 / +0.50', beta: '+1.17 ± 0.67', p: '0.0789', icc: '0.24', status: 'ERASED (TYPE II)', kind: 'bad' },
+          { method: 'Gated+Damped CV', sRho: '0.273', mae: '5.96 cm', means: '+1.80 / +0.18', beta: '+1.49 ± 0.90', p: '0.0933', icc: '0.22', status: 'ERASED (TYPE II)', kind: 'bad' },
+          { method: 'Turn-IMM (Ours)', sRho: '0.934', mae: '1.22 cm', means: '+7.61 / +3.98', beta: '+3.63 ± 1.39', p: '0.0107', icc: '0.48', status: 'PRESERVED', kind: 'good' },
+        ],
+      },
+    };
+
+    const ELC_DATA = {
+      high: {
+        fpsLabel: '100/120 Hz',
+        label: 'Native 120 Hz (MoCap)',
+        heroPicp: '0.974 / 0.996',
+        heroPicpSub: 'Safe Flips 0.03% (KUL) / 0.00% (E-LC In-Site) • 0-Shot ECE 0.003',
+        heroMae: '1.59 / 2.67 cm',
+        heroMaeDelta: '-70% / -66%',
+        heroMaeSub: 'KUL 100Hz / E-LC 120Hz vs 5.38 / 7.77 cm World CV',
+        heroBiasHeadline: 'ρ = 0.966 / 0.963',
+        heroPhantomSub: 'CV-KF erases BOTH cohorts • Turn-IMM keeps p=0.0095 & 3.0e-5',
+        subjRho: 'ρ = 0.963',
+        table3a: [
+          { method: 'Offline Spline*', mpjpe: '173.8 mm', vel: '31.5 / 45.1 cm/s', mae: '5.41 cm', flip: '3.43% / 0.72%', sRho: '0.849', sMae: '5.22 cm', best: false },
+          { method: 'World CV-Kalman', mpjpe: '164.6 mm', vel: '8.0 / 22.0 cm/s', mae: '7.77 cm', flip: '10.09% / 0.25%', sRho: '0.250', sMae: '9.83 cm', best: false },
+          { method: 'Gated+Damped World CV', mpjpe: '168.5 mm', vel: '7.1 / 12.0 cm/s', mae: '7.40 cm', flip: '15.12% / 0.19%', sRho: '0.194', sMae: '10.43 cm', best: false },
+          { method: 'Frozen Turn-IMM', mpjpe: '87.8 mm', vel: '5.8 / 4.7 cm/s', mae: '2.67 cm', flip: '0.40% / 0.10%', sRho: '0.963', sMae: '0.71 cm', best: true },
+        ],
+        table3b: [
+          { name: 'Raw Turn-IMM MC (Occ+Reacq)', picp: '81.5 / 88.1%', subj: '81.1 ± 11.2%', mpiw: '7.9 / 9.6 cm', brier: '0.0728 → 0.0024', ece: '0.003', auroc: '0.996 / 0.278 (92.2×)', flip: '0.30 → 0.01% (1.9%)', hi: false },
+          { name: 'Zero-Shot KUL→E-LC (Visible)', picp: '71.4 / 83.1%', subj: '69.7 ± 12.6%', mpiw: '2.8 / 3.5 cm', brier: '0.0005 → 0.0007', ece: '0.001', auroc: '0.992 / 0.378 (386×)', flip: '0.10 → 0.01% (0.3%)', hi: false },
+          { name: 'Zero-Shot KUL→E-LC (Occ+Reacq)', picp: '82.0 / 90.0%', subj: '81.7 ± 10.7%', mpiw: '8.2 / 11.3 cm', brier: '0.0728 → 0.0024', ece: '0.003', auroc: '0.996 / 0.278 (92.1×)', flip: '0.30 → 0.00% (2.2%)', hi: true },
+          { name: 'In-Site 57-Subj LOSO (Visible)', picp: '89.9 / 95.0%', subj: '89.1 ± 7.0%', mpiw: '4.1 / 5.0 cm', brier: '0.0005 → 0.0007', ece: '0.001', auroc: '0.996 / 0.376 (385×)', flip: '0.10 → 0.00% (0.4%)', hi: false },
+          { name: 'In-Site 57-Subj LOSO (Occ+Reacq)', picp: '90.1 / 95.0%', subj: '89.3 ± 8.6%', mpiw: '11.4 / 16.1 cm', brier: '0.0728 → 0.0028', ece: '0.006', auroc: '0.996 / 0.276 (91.5×)', flip: '0.30 → 0.00% (3.9%)', hi: true },
+          { name: 'Zero-Shot: PD-FOG (380 bouts)', picp: '82.8 / 90.7%', subj: '83.3 ± 10.6%', mpiw: '8.3 / 11.4 cm', brier: '0.0731 → 0.0028', ece: '0.003', auroc: '0.995 / 0.246 (76.3×)', flip: '0.32 → 0.00% (2.6%)', hi: false },
+          { name: 'Zero-Shot: Med OFF (165 bouts)', picp: '85.2 / 92.7%', subj: '85.0 ± 9.9%', mpiw: '8.2 / 11.2 cm', brier: '0.0659 → 0.0002', ece: '0.001', auroc: '— (0 flips)', flip: '0.00 → 0.00% (0.6%)', hi: false },
+          { name: 'Zero-Shot: Med ON (396 bouts)', picp: '80.7 / 88.8%', subj: '80.8 ± 11.2%', mpiw: '8.3 / 11.3 cm', brier: '0.0756 → 0.0033', ece: '0.003', auroc: '0.994 / 0.287 (67.1×)', flip: '0.43 → 0.01% (2.9%)', hi: false },
+        ],
+        medAudit: [
+          { method: 'Ground-Truth', beta: '+1.40 ± 0.41 cm', p: '6.65e-4', wilc: 'Paired-17 p=0.0043 • Δρ=1.00', status: 'REFERENCE', kind: 'gt' },
+          { method: 'Offline Spline*', beta: '+1.47 ± 0.45 cm', p: '0.0011', wilc: 'Paired-17 p=0.017 • Δρ=0.44', status: 'NON-CAUSAL', kind: 'warn' },
+          { method: 'World CV-Kalman', beta: '+0.91 ± 0.51 cm', p: '0.0759', wilc: 'Paired-17 p=0.103 • Δρ=-0.04', status: 'ERASED (TYPE II)', kind: 'bad' },
+          { method: 'Gated+Damped CV', beta: '+1.92 ± 0.70 cm', p: '0.0064', wilc: 'SE +71% • Δρ=-0.25 (MAE 4.1)', status: 'DISTORTED Δᵢ', kind: 'warn' },
+          { method: 'Frozen Turn-IMM', beta: '+1.70 ± 0.40 cm', p: '2.95e-5', wilc: 'Paired-17 p=2.4e-4 • Δρ=+0.91', status: 'PRESERVED', kind: 'good' },
+        ],
+      },
+      low: {
+        fpsLabel: '33/30 Hz',
+        label: 'Clinical 30.0 Hz (Video Rate)',
+        heroPicp: '0.967 / 0.994',
+        heroPicpSub: 'Safe Flips 0.07% (KUL) / 0.01% (E-LC In-Site) • 0-Shot ECE 0.005',
+        heroMae: '1.84 / 2.80 cm',
+        heroMaeDelta: '-64% / -61%',
+        heroMaeSub: 'KUL 33.3Hz / E-LC 30Hz vs 5.07 / 7.10 cm World CV',
+        heroBiasHeadline: 'ρ = 0.934 / 0.926',
+        heroPhantomSub: 'Gated-CV injects 30Hz Type I false+ • Turn-IMM keeps both LMMs',
+        subjRho: 'ρ = 0.926',
+        table3a: [
+          { method: 'Offline Spline*', mpjpe: '164.3 mm', vel: '16.5 / 22.5 cm/s', mae: '5.82 cm', flip: '3.74% / 0.18%', sRho: '0.671', sMae: '5.63 cm', best: false },
+          { method: 'World CV-Kalman', mpjpe: '155.5 mm', vel: '7.7 / 23.5 cm/s', mae: '7.10 cm', flip: '8.47% / 0.18%', sRho: '0.307', sMae: '8.85 cm', best: false },
+          { method: 'Gated+Damped World CV', mpjpe: '159.0 mm', vel: '6.8 / 11.6 cm/s', mae: '6.60 cm', flip: '13.56% / 0.12%', sRho: '0.331', sMae: '9.47 cm', best: false },
+          { method: 'Frozen Turn-IMM', mpjpe: '92.7 mm', vel: '5.5 / 4.1 cm/s', mae: '2.80 cm', flip: '0.90% / 0.06%', sRho: '0.926', sMae: '1.00 cm', best: true },
+        ],
+        table3b: [
+          { name: 'Raw Turn-IMM MC (Occ+Reacq)', picp: '90.7 / 95.4%', subj: '90.3 ± 7.7%', mpiw: '12.1 / 14.9 cm', brier: '0.0621 → 0.0040', ece: '0.009', auroc: '0.994 / 0.426 (86.1×)', flip: '0.49 → 0.01% (4.9%)', hi: false },
+          { name: 'Zero-Shot KUL→E-LC (Visible)', picp: '83.7 / 91.7%', subj: '83.1 ± 6.6%', mpiw: '3.4 / 4.3 cm', brier: '0.0003 → 0.0006', ece: '0.001', auroc: '0.985 / 0.523 (578×)', flip: '0.09 → 0.00% (0.3%)', hi: false },
+          { name: 'Zero-Shot KUL→E-LC (Occ+Reacq)', picp: '81.2 / 89.6%', subj: '81.3 ± 8.9%', mpiw: '9.6 / 13.1 cm', brier: '0.0621 → 0.0035', ece: '0.005', auroc: '0.994 / 0.431 (87.1×)', flip: '0.49 → 0.02% (3.5%)', hi: true },
+          { name: 'In-Site 57-Subj LOSO (Visible)', picp: '89.9 / 94.9%', subj: '89.6 ± 5.0%', mpiw: '4.1 / 5.0 cm', brier: '0.0003 → 0.0006', ece: '0.001', auroc: '0.985 / 0.525 (580×)', flip: '0.09 → 0.00% (0.4%)', hi: false },
+          { name: 'In-Site 57-Subj LOSO (Occ+Reacq)', picp: '90.0 / 95.1%', subj: '90.0 ± 7.9%', mpiw: '13.5 / 18.1 cm', brier: '0.0621 → 0.0042', ece: '0.011', auroc: '0.994 / 0.426 (86.1×)', flip: '0.49 → 0.01% (6.4%)', hi: true },
+          { name: 'Zero-Shot: PD-FOG (380 bouts)', picp: '81.6 / 89.6%', subj: '82.1 ± 7.7%', mpiw: '9.6 / 13.0 cm', brier: '0.0618 → 0.0042', ece: '0.007', auroc: '0.994 / 0.465 (74.8×)', flip: '0.62 → 0.02% (4.0%)', hi: false },
+          { name: 'Zero-Shot: Med OFF (165 bouts)', picp: '82.5 / 89.4%', subj: '82.7 ± 8.9%', mpiw: '9.2 / 12.6 cm', brier: '0.0554 → 0.0006', ece: '0.003', auroc: '1.000 / 1.000 (1815×)', flip: '0.06 → 0.00% (1.4%)', hi: false },
+          { name: 'Zero-Shot: Med ON (396 bouts)', picp: '80.6 / 89.6%', subj: '81.1 ± 9.1%', mpiw: '9.8 / 13.3 cm', brier: '0.0649 → 0.0047', ece: '0.006', auroc: '0.993 / 0.428 (63.2×)', flip: '0.68 → 0.02% (4.3%)', hi: false },
+        ],
+        medAudit: [
+          { method: 'Ground-Truth', beta: '+1.39 ± 0.41 cm', p: '6.48e-4', wilc: 'Paired-17 p=0.0039 • Δρ=1.00', status: 'REFERENCE', kind: 'gt' },
+          { method: 'Offline Spline*', beta: '+1.37 ± 0.44 cm', p: '0.0023', wilc: 'Paired-17 p=0.029 • Δρ=0.52', status: 'NON-CAUSAL', kind: 'warn' },
+          { method: 'World CV-Kalman', beta: '+1.08 ± 0.50 cm', p: '0.0307', wilc: 'Paired-17 p=0.068 LOST • Δρ=-0.02', status: 'PAIRED LOST', kind: 'bad' },
+          { method: 'Gated+Damped CV', beta: '+2.53 ± 0.75 cm', p: '8.0e-4', wilc: 'FALSE+ Wilc 0.023 • Δρ=+0.05', status: 'TYPE I + 2× BIAS', kind: 'bad' },
+          { method: 'Frozen Turn-IMM', beta: '+1.65 ± 0.46 cm', p: '4.20e-4', wilc: 'Paired-17 p=0.0069 • Δρ=+0.87', status: 'PRESERVED', kind: 'good' },
+        ],
+      },
+    };
+
+    const LATENCY_DATA = {
+      high: {
+        fps: 120.0, fpsLabel: '120 Hz MoCap', budgetMs: 8.3333, totalFrames: '14,400',
+        stages: [
+          { key: 'cv_kalman', label: 'World CV-Kalman (Causal)', mean: 0.060, med: 0.059, p95: 0.061, hz: '16,801.9 Hz', rt: '140.0× RT' },
+          { key: 'turn_imm', label: 'TurnIMMOnlineTracker.step()', mean: 0.515, med: 0.511, p95: 0.537, hz: '1,941.3 Hz', rt: '16.2× RT' },
+          { key: 'mc_100', label: 'MC Hof Soft-BoS (M=100)', mean: 0.296, med: 0.295, p95: 0.305, hz: '3,375.6 Hz', rt: '28.1× RT' },
+          { key: 'mc_250', label: 'MC Hof Soft-BoS (M=250)', mean: 0.434, med: 0.430, p95: 0.458, hz: '2,304.7 Hz', rt: '19.2× RT' },
+          { key: 'mc_500', label: 'MC Hof Soft-BoS (M=500)', mean: 0.598, med: 0.593, p95: 0.612, hz: '1,672.1 Hz', rt: '13.9× RT' },
+          { key: 'conformal_gate', label: 'Online Conformal Gate', mean: 0.0012, med: 0.0011, p95: 0.0012, hz: '858.4k Hz', rt: '7,153× RT' },
+          { key: 'end_to_end_100', label: 'End-to-End Streaming (M=100)', mean: 0.813, med: 0.807, p95: 0.837, hz: '1,230.7 Hz', rt: '10.3× RT', m: 100 },
+          { key: 'end_to_end_250', label: 'End-to-End Streaming (M=250)', mean: 0.950, med: 0.943, p95: 0.977, hz: '1,052.4 Hz', rt: '8.8× RT', m: 250 },
+          { key: 'end_to_end_500', label: 'End-to-End Streaming (M=500)', mean: 1.114, med: 1.110, p95: 1.141, hz: '897.4 Hz', rt: '7.5× RT', m: 500 },
+        ],
+      },
+      low: {
+        fps: 30.0, fpsLabel: '30.0 Hz Clinical Video', budgetMs: 33.3333, totalFrames: '3,600',
+        stages: [
+          { key: 'cv_kalman', label: 'World CV-Kalman (Causal)', mean: 0.060, med: 0.060, p95: 0.061, hz: '16,666.2 Hz', rt: '555.5× RT' },
+          { key: 'turn_imm', label: 'TurnIMMOnlineTracker.step()', mean: 0.508, med: 0.508, p95: 0.516, hz: '1,968.6 Hz', rt: '65.6× RT' },
+          { key: 'mc_100', label: 'MC Hof Soft-BoS (M=100)', mean: 0.301, med: 0.294, p95: 0.352, hz: '3,325.7 Hz', rt: '110.9× RT' },
+          { key: 'mc_250', label: 'MC Hof Soft-BoS (M=250)', mean: 0.433, med: 0.429, p95: 0.441, hz: '2,309.6 Hz', rt: '77.0× RT' },
+          { key: 'mc_500', label: 'MC Hof Soft-BoS (M=500)', mean: 0.594, med: 0.591, p95: 0.605, hz: '1,683.5 Hz', rt: '56.1× RT' },
+          { key: 'conformal_gate', label: 'Online Conformal Gate', mean: 0.0012, med: 0.0012, p95: 0.0013, hz: '840.8k Hz', rt: '28,025× RT' },
+          { key: 'end_to_end_100', label: 'End-to-End Streaming (M=100)', mean: 0.810, med: 0.802, p95: 0.852, hz: '1,234.8 Hz', rt: '41.2× RT', m: 100 },
+          { key: 'end_to_end_250', label: 'End-to-End Streaming (M=250)', mean: 0.942, med: 0.938, p95: 0.959, hz: '1,061.4 Hz', rt: '35.4× RT', m: 250 },
+          { key: 'end_to_end_500', label: 'End-to-End Streaming (M=500)', mean: 1.103, med: 1.101, p95: 1.114, hz: '906.5 Hz', rt: '30.2× RT', m: 500 },
+        ],
+      },
+    };
+
+    /* THREE EMPIRICAL STAGE MODELS (v2.1 HOF OUTER-LATERAL) */
+    const p008Gt = (t) => {
+      if (t < 0.52) return 11 + 9.5 * Math.pow(t / 0.52, 1.4);
+      if (t < 0.78) return 20.5 - 15.5 * Math.sin(((t - 0.52) / 0.26) * (Math.PI / 2));
+      if (t < 1.24) return 5.0 + 18.2 * Math.pow((t - 0.78) / 0.46, 1.3);
+      if (t < 1.74) return 20.5 + 10.2 * ((t - 1.24) / 0.50);
+      if (t < 1.84) return 30.7 - 29.0 * ((t - 1.74) / 0.10);
+      if (t < 2.02) return 1.7 - 7.8 * Math.sin(((t - 1.84) / 0.18) * (Math.PI / 2));
+      if (t < 2.48) return -6.1 + 25.5 * Math.pow((t - 2.02) / 0.46, 1.2);
+      if (t < 2.91) return 19.4 + 9.0 * ((t - 2.48) / 0.43);
+      return 7.5;
+    };
+    const p008Imm = (t) => {
+      const g = p008Gt(t);
+      if (t >= 1.27 && t <= 1.77) return 21.8 + 1.8 * Math.sin((t - 1.27) * 14) - 4.0 * Math.pow((t - 1.27) / 0.50, 2);
+      return g - 0.7;
+    };
+    const p008Cv = (t) => {
+      const g = p008Gt(t);
+      if (t >= 1.35 && t <= 1.77) return 8.2 + 2.5 * Math.sin((t - 1.35) * 20);
+      if (t > 1.77 && t <= 1.94) return 11.2 - 15.0 * ((t - 1.77) / 0.17);
+      return g + 0.6;
+    };
+    const p008Spline = (t) => {
+      const g = p008Gt(t);
+      if (t >= 1.32 && t <= 1.73) return 12.0 + 4.5 * Math.sin(t * 25);
+      if (t > 1.73 && t <= 1.84) return -11.5;
+      return g;
+    };
+    const p008Ci90 = (t) => {
+      if (t >= 1.27 && t <= 1.77) return 3.2 + 7.2 * ((t - 1.27) / 0.50);
+      if (t > 1.77 && t <= 1.97) return 5.5 * (1 - (t - 1.77) / 0.20) + 1.9;
+      return 1.6;
+    };
+
+    const STAGES = {
+      p008_mc: {
+        panels: 3, tMax: 3.00, occStart: 1.27, occEnd: 1.77, reacqEnd: 1.97,
+        yMin: -12, yMax: 36, yTicks: [-10, 0, 10, 20, 30],
+        heading: (t) => (t < 0.65 ? 0 : t > 2.45 ? 172.0 : 172.0 * Math.pow((t - 0.65) / 1.80, 2) * (3 - 2 * ((t - 0.65) / 1.80))),
+        mu2: (t) => (t > 0.65 && t < 2.30 ? (t > 1.28 && t < 1.38 ? 0.36 : t > 1.78 && t < 1.92 ? 0.24 : 0.96) : 0.14 + 0.06 * Math.sin(t * 7)),
+        gt: p008Gt, imm: p008Imm, cv: p008Cv, ci90: p008Ci90,
+        risk: (t) => normalCdf((0 - p008Imm(t)) / Math.max(0.6, p008Ci90(t) / 1.645)),
+        caption:
+          'v2.1 Strictly Causal Conformal Hof Outer-Lateral MoS (Subject P008, trial002 — matches real Figure 1): During visible walking, Hof MoS_ML stays cleanly positive with zero false flags. Across the 0.50 s limb-swap (1.27–1.77 s), World CV-Kalman (dotted orange) plunges 20+ cm off ground truth, while Turn-IMM (green) expands its 90%/95% bands and fires amber abstention flags only across the genuine outer-lateral boundary entry/exit.',
+      },
+      p008_det: {
+        panels: 2, tMax: 3.00, occStart: 1.27, occEnd: 1.77, reacqEnd: 1.97,
+        yMin: -14, yMax: 36, yTicks: [-10, 0, 10, 20, 30],
+        heading: (t) => (t < 0.65 ? 0 : t > 2.45 ? 172.0 : 172.0 * Math.pow((t - 0.65) / 1.80, 2) * (3 - 2 * ((t - 0.65) / 1.80))),
+        mu2: (t) => (t > 0.65 && t < 2.30 ? 0.94 : 0.15),
+        gt: p008Gt, imm: p008Imm, cv: p008Cv, spline: p008Spline,
+        caption:
+          'Deterministic 4-Method Contrast (Subject P008): Offline Spline (blue, non-causal) spikes negative upon re-acquisition (-11.5 cm) and World CV-Kalman (orange) collapses 20+ cm inside the blind spot, whereas strictly causal Turn-IMM tracks the outer-lateral margin cleanly.',
+      },
+      p004: {
+        panels: 2, tMax: 7.40, occStart: 2.15, occEnd: 2.65, reacqEnd: 2.85,
+        yMin: -12, yMax: 28, yTicks: [-10, 0, 10, 20],
+        heading: (t) => (t < 1.8 ? 8 * Math.sin(t) : t > 6.4 ? 355 : 8 + 347 * ((t - 1.8) / 4.6)),
+        mu2: (t) => (t > 1.9 && t < 6.4 ? 0.92 : 0.14),
+        gt: (t) => 11.5 + 6.5 * Math.sin(t * 5.2) + 3.0 * Math.cos(t * 2.1) - (t > 5.8 && t < 6.6 ? 13 * Math.exp(-Math.pow((t - 6.2) / 0.25, 2)) : 0),
+        imm: (t) => STAGES.p004.gt(t) - (t >= 2.15 && t <= 2.65 ? 1.6 : 0.4),
+        cv: (t) => (t >= 2.15 && t <= 2.65 ? -3.5 + 4.0 * ((t - 2.15) / 0.50) : STAGES.p004.gt(t) - 1.2),
+        spline: (t) => (t >= 2.15 && t <= 2.60 ? 2.5 + 4.0 * Math.sin(t * 36) : t > 2.60 && t <= 2.68 ? -10.5 : STAGES.p004.gt(t)),
+        caption:
+          '360° Full-Turn Stress Trial (Subject P004): Across a continuous 360° pivot, World-frame CV-Kalman loses heading orientation during the 0.50 s occlusion and falsely flips negative, while pelvis-local Turn-IMM stays locked onto ground truth.',
+      },
+    };
+
+    let activeRate = 'high', activeMcCount = 500, activeStage = 'p008_mc';
+    let isZoomed = false, sweepPlaying = false, sweepT = 1.50, sweepRaf = null, pulseTimer = null;
+
+    const NS = 'http://www.w3.org/2000/svg';
+    function el(tag, attrs = {}, parent = null) {
+      const node = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+      if (parent) parent.appendChild(node);
+      return node;
+    }
+
+    function normalCdf(z) {
+      const t = 1 / (1 + 0.2316419 * Math.abs(z));
+      const d = 0.3989423 * Math.exp((-z * z) / 2);
+      const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+      return z > 0 ? 1 - p : p;
+    }
+
+    function getSvgTheme() {
+      const light = document.documentElement.classList.contains('light-mode');
+      return light
+        ? {
+            glow: '', frame: 'rgba(15,23,42,0.16)', grid: 'rgba(15,23,42,0.08)', gridFaint: 'rgba(15,23,42,0.05)',
+            axis: '#475569', title: '#475569', label: '#1e293b', diag: 'rgba(15,23,42,0.38)',
+            legendBg: 'rgba(255,255,255,0.95)', legendBorder: 'rgba(148,163,184,0.5)', legendText: '#0f172a',
+            gt: '#0f172a', trueBin: 'rgba(15,23,42,0.55)', imm: '#059669', spline: '#0284c7', cv: '#d97706', gcv: '#7c3aed',
+            risk: '#7c3aed', muText: '#7c3aed', muFill: 'rgba(124,58,237,0.13)', muStroke: 'rgba(124,58,237,0.45)',
+            zero: '#e11d48', zeroText: '#be123c', occFill: 'rgba(225,29,72,0.11)', occText: '#be123c',
+            reacqFill: 'rgba(217,119,6,0.12)', reacqText: '#b45309', flagFill: 'rgba(234,179,8,0.32)', playhead: '#0284c7',
+            bar100Text: '#047857', bar33Text: '#0369a1', barCvText: '#b45309', barGcvText: '#6d28d9', barNameHi: '#047857', barName: '#334155',
+            radarRing: 'rgba(15,23,42,0.1)', radarCom: '#0f172a', radarXcom: '#0284c7', radarXcomStroke: '#ffffff',
+            radarXcomText: '#0369a1', radarFootText: '#0369a1', radarOccText: '#be123c', pdfLine: '#059669', pdfMean: '#0284c7',
+          }
+        : {
+            glow: 'url(#neonGlow)', frame: 'rgba(148,163,184,0.2)', grid: 'rgba(148,163,184,0.08)', gridFaint: 'rgba(148,163,184,0.06)',
+            axis: '#94a3b8', title: '#94a3b8', label: '#cbd5e1', diag: 'rgba(248,250,252,0.45)',
+            legendBg: 'rgba(6,9,19,0.9)', legendBorder: 'rgba(148,163,184,0.22)', legendText: '#e2e8f0',
+            gt: '#f8fafc', trueBin: 'rgba(248,250,252,0.55)', imm: '#10b981', spline: '#38bdf8', cv: '#f59e0b', gcv: '#a78bfa',
+            risk: '#a78bfa', muText: '#a78bfa', muFill: 'rgba(139,92,246,0.16)', muStroke: 'rgba(167,139,250,0.45)',
+            zero: '#f43f5e', zeroText: '#fb7185', occFill: 'rgba(244,63,94,0.14)', occText: '#fb7185',
+            reacqFill: 'rgba(245,158,11,0.14)', reacqText: '#fbbf24', flagFill: 'rgba(250,204,21,0.22)', playhead: '#22d3ee',
+            bar100Text: '#6ee7b7', bar33Text: '#7dd3fc', barCvText: '#fcd34d', barGcvText: '#c4b5fd', barNameHi: '#6ee7b7', barName: '#cbd5e1',
+            radarRing: 'rgba(148,163,184,0.08)', radarCom: '#f8fafc', radarXcom: '#22d3ee', radarXcomStroke: '#ecfeff',
+            radarXcomText: '#67e8f9', radarFootText: '#7dd3fc', radarOccText: '#fb7185', pdfLine: '#34d399', pdfMean: '#22d3ee',
+          };
+    }
+
+    function addGlowDefs(svg) {
+      const defs = el('defs', {}, svg);
+      const filter = el('filter', { id: 'neonGlow', x: '-20%', y: '-20%', width: '140%', height: '140%' }, defs);
+      el('feGaussianBlur', { stdDeviation: '2.2', result: 'blur' }, filter);
+      const merge = el('feMerge', {}, filter);
+      el('feMergeNode', { in: 'blur' }, merge);
+      el('feMergeNode', { in: 'SourceGraphic' }, merge);
+    }
+
+    function applyTheme(mode, redraw = true) {
+      const isLight = mode === 'light';
+      document.documentElement.classList.toggle('light-mode', isLight);
+      document.documentElement.classList.toggle('dark', !isLight);
+      document.getElementById('themeIconSun').classList.toggle('hidden', isLight);
+      document.getElementById('themeIconMoon').classList.toggle('hidden', !isLight);
+      document.getElementById('themeToggleLabel').textContent = isLight ? 'Dark' : 'Light';
+      try { localStorage.setItem('turn_imm_theme', mode); } catch (e) {}
+      if (redraw) {
+        renderProofChart(false);
+        renderFigA1(); renderFigA2(); renderFigB1(); renderFigB2();
+        renderFigC1(); renderFigC2(); renderAblationChart(); renderLatencySection();
+        updatePhysicsLab(document.getElementById('occSlider').value);
+      }
+    }
+    function toggleTheme() { applyTheme(document.documentElement.classList.contains('light-mode') ? 'dark' : 'light', true); }
+
+    function setGlobalRate(rate) {
+      activeRate = rate;
+      const kd = KUL_DATA[rate], ed = ELC_DATA[rate];
+      const setPill = (id, active) => {
+        const b = document.getElementById(id);
+        if (!b) return;
+        b.className = active
+          ? 'px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-semibold transition'
+          : 'px-2.5 py-1 rounded-full text-slate-400 hover:text-white border border-transparent font-semibold transition';
+      };
+      setPill('globalRateHigh', rate === 'high'); setPill('globalRateLow', rate === 'low');
+      setPill('secRateHigh', rate === 'high');    setPill('secRateLow', rate === 'low');
+      setPill('elcRateHigh', rate === 'high');    setPill('elcRateLow', rate === 'low');
+
+      document.getElementById('kpiRateTag1').textContent = ed.fpsLabel;
+      document.getElementById('kpiPicp').textContent = ed.heroPicp;
+      document.getElementById('kpiPicpSub').textContent = ed.heroPicpSub;
+      document.getElementById('kpiMae').textContent = ed.heroMae;
+      document.getElementById('kpiMaeDelta').textContent = ed.heroMaeDelta;
+      document.getElementById('kpiMaeSub').textContent = ed.heroMaeSub;
+      document.getElementById('kpiBiasHeadline').textContent = ed.heroBiasHeadline;
+      document.getElementById('kpiPhantomSub').textContent = ed.heroPhantomSub;
+
+      document.getElementById('tbl1aTag').textContent = `${kd.label} • N = 593 Turns, 27 Subjects`;
+      document.getElementById('tbl1bTag').textContent = `${kd.label} • M = 500 MC Propagation`;
+      document.getElementById('tbl2Tag').textContent = `${kd.label} • 27 Subjects (13 Freezers / 14 Non-Freezers)`;
+      document.getElementById('elcSubjRhoInline').textContent = ed.subjRho;
+      document.getElementById('tbl3aTag').textContent = `${ed.label} • N = 561 Glitch-Free Bouts`;
+      document.getElementById('tbl3bTag').textContent = `${ed.label} • M = 500 MC`;
+
+      document.getElementById('table1aBody').innerHTML = kd.table1a.map(r => `
+        <tr class="${r.best ? 'bg-emerald-500/10 text-emerald-200 font-semibold' : 'text-slate-300 hover:bg-slate-800/40'}">
+          <td class="py-3 pr-4 font-sans ${r.best ? 'text-emerald-300 font-bold' : 'text-white font-medium'}">${r.method}</td>
+          <td class="py-3 px-3">${r.mpjpe}</td>
+          <td class="py-3 px-3">${r.vel}</td>
+          <td class="py-3 px-3 ${r.best ? 'text-emerald-300 font-bold' : ''}">${r.mae}</td>
+          <td class="py-3 pl-3">${r.flip}</td>
+        </tr>`).join('');
+
+      document.getElementById('table1bBody').innerHTML = kd.table1b.map(r => `
+        <tr class="${r.hi ? 'bg-emerald-500/10 text-emerald-200' : 'text-slate-300 hover:bg-slate-800/40'}">
+          <td class="py-2.5 pr-2.5 font-sans ${r.hi ? 'text-emerald-300 font-bold' : 'text-slate-200'}">${r.name}</td>
+          <td class="py-2.5 px-2 font-semibold">${r.picp}</td>
+          <td class="py-2.5 px-2 text-slate-400">${r.subj}</td>
+          <td class="py-2.5 px-2">${r.mpiw}</td>
+          <td class="py-2.5 px-2">${r.brier}</td>
+          <td class="py-2.5 px-2">${r.ece}</td>
+          <td class="py-2.5 px-2 font-semibold">${r.auroc}</td>
+          <td class="py-2.5 pl-2">${r.flip}</td>
+        </tr>`).join('');
+
+      const cardStyle = (kind) => ({
+        bad:  ['border-rose-500/40 bg-rose-950/20', 'bg-rose-500/20 text-rose-300 border-rose-500/40', 'text-rose-400'],
+        warn: ['border-amber-500/35 bg-amber-950/20', 'bg-amber-500/20 text-amber-300 border-amber-500/40', 'text-amber-300'],
+        good: ['border-emerald-500/45 bg-emerald-950/20', 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40', 'text-emerald-300'],
+        gt:   ['border-cyan-500/40 bg-cyan-950/20', 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40', 'text-cyan-300'],
+      }[kind]);
+
+      document.getElementById('phantomCards').innerHTML = kd.table2.map(r => {
+        const [bdr, bdg, pCol] = cardStyle(r.kind);
+        return `
+          <div class="glass-card rounded-2xl p-4 ${bdr}">
+            <div class="flex items-center justify-between gap-1.5 mb-2">
+              <span class="text-xs font-bold text-white">${r.method}</span>
+              <span class="px-1.5 py-0.5 rounded-full text-[9px] font-mono font-bold border ${bdg}">${r.status}</span>
+            </div>
+            <div class="text-xl font-extrabold font-mono tnum ${pCol}">p = ${r.p}</div>
+            <div class="mt-2 flex items-center justify-between text-[10.5px] font-mono text-slate-400">
+              <span>β ${r.beta.split('±')[0].trim()}</span>
+              <span>ρ = ${r.sRho}</span>
+            </div>
+          </div>`;
+      }).join('');
+
+      document.getElementById('table2Body').innerHTML = kd.table2.map(r => {
+        const [, bdg] = cardStyle(r.kind);
+        return `
+          <tr class="${r.kind === 'good' ? 'bg-emerald-500/10' : r.kind === 'bad' ? 'bg-rose-500/10' : ''}">
+            <td class="py-3 pr-3 font-sans font-semibold text-white">${r.method}</td>
+            <td class="py-3 px-2.5 font-bold ${r.kind === 'good' ? 'text-cyan-300' : 'text-slate-200'}">${r.sRho}</td>
+            <td class="py-3 px-2.5 font-semibold ${r.kind === 'good' ? 'text-emerald-300' : 'text-slate-200'}">${r.mae}</td>
+            <td class="py-3 px-2.5 text-slate-400">${r.means}</td>
+            <td class="py-3 px-2.5 text-slate-200">${r.beta}</td>
+            <td class="py-3 px-2.5 text-slate-200">p=${r.p} (ICC ${r.icc})</td>
+            <td class="py-3 pl-2.5"><span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold border ${bdg}">${r.status}</span></td>
+          </tr>`;
+      }).join('');
+
+      document.getElementById('medAuditCards').innerHTML = ed.medAudit.map(r => {
+        const [bdr, bdg, pCol] = cardStyle(r.kind);
+        return `
+          <div class="glass-card rounded-2xl p-4 ${bdr}">
+            <div class="flex items-center justify-between gap-1.5 mb-2">
+              <span class="text-xs font-bold text-white">${r.method}</span>
+              <span class="px-1.5 py-0.5 rounded-full text-[9px] font-mono font-bold border ${bdg}">${r.status}</span>
+            </div>
+            <div class="text-xl font-extrabold font-mono tnum ${pCol}">p = ${r.p}</div>
+            <div class="mt-2 flex flex-col gap-0.5 text-[10.5px] font-mono text-slate-400">
+              <span>LMM β = ${r.beta}</span>
+              <span>${r.wilc}</span>
+            </div>
+          </div>`;
+      }).join('');
+
+      document.getElementById('table3aBody').innerHTML = ed.table3a.map(r => `
+        <tr class="${r.best ? 'bg-emerald-500/10 text-emerald-200 font-semibold' : 'text-slate-300 hover:bg-slate-800/40'}">
+          <td class="py-2.5 pr-3 font-sans ${r.best ? 'text-emerald-300 font-bold' : 'text-white font-medium'}">${r.method}</td>
+          <td class="py-2.5 px-2.5">${r.mpjpe}</td>
+          <td class="py-2.5 px-2.5">${r.vel}</td>
+          <td class="py-2.5 px-2.5 ${r.best ? 'text-emerald-300 font-bold' : ''}">${r.mae}</td>
+          <td class="py-2.5 px-2.5">${r.flip}</td>
+          <td class="py-2.5 px-2.5 ${r.best ? 'text-cyan-300 font-bold' : ''}">${r.sRho}</td>
+          <td class="py-2.5 pl-2.5 ${r.best ? 'text-emerald-300 font-bold' : ''}">${r.sMae}</td>
+        </tr>`).join('');
+
+      document.getElementById('table3bBody').innerHTML = ed.table3b.map(r => `
+        <tr class="${r.hi ? 'bg-emerald-500/10 text-emerald-200' : 'text-slate-300 hover:bg-slate-800/40'}">
+          <td class="py-2.5 pr-2.5 font-sans ${r.hi ? 'text-emerald-300 font-bold' : 'text-slate-200'}">${r.name}</td>
+          <td class="py-2.5 px-2 font-semibold">${r.picp}</td>
+          <td class="py-2.5 px-2 text-slate-400">${r.subj}</td>
+          <td class="py-2.5 px-2">${r.mpiw}</td>
+          <td class="py-2.5 px-2">${r.brier}</td>
+          <td class="py-2.5 px-2 font-semibold">${r.ece}</td>
+          <td class="py-2.5 px-2 font-semibold">${r.auroc}</td>
+          <td class="py-2.5 pl-2">${r.flip}</td>
+        </tr>`).join('');
+
+      renderFigA1(); renderFigA2(); renderFigB2(); renderFigC1(); renderFigC2(); renderLatencySection();
+    }
+
+    function replayCascade() {
+      const ids = ['cas1', 'cas2', 'cas3', 'cas4', 'cas5'];
+      ids.forEach(id => document.getElementById(id).classList.remove('cascade-active'));
+      ids.forEach((id, idx) => {
+        setTimeout(() => {
+          const card = document.getElementById(id);
+          card.classList.add('cascade-active');
+          setTimeout(() => card.classList.remove('cascade-active'), 650);
+        }, idx * 360);
+      });
+    }
+
+    function selectStage(key) {
+      activeStage = key;
+      sweepT = STAGES[key].occStart + 0.2;
+      ['p008_mc', 'p008_det', 'p004'].forEach(k => {
+        const b = document.getElementById(`tab-${k}`);
+        b.className = k === key
+          ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white border border-transparent transition';
+      });
+      renderProofChart(true);
+    }
+
+    function toggleZoomGate() {
+      isZoomed = !isZoomed;
+      const b = document.getElementById('btnZoomGate');
+      b.className = isZoomed
+        ? 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-violet-500/25 text-violet-200 border border-violet-400/50 transition'
+        : 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 transition';
+      b.textContent = isZoomed ? 'Reset Full Trial' : 'Zoom Occlusion Gate';
+      renderProofChart(false);
+    }
+
+    function toggleTrialSweep() {
+      sweepPlaying = !sweepPlaying;
+      const btn = document.getElementById('btnPlayTrial');
+      if (sweepPlaying) {
+        btn.innerHTML = '<svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg> Pause Sweep';
+        const step = () => {
+          if (!sweepPlaying) return;
+          const { minT, maxT } = getProofTimeBounds();
+          sweepT += (maxT - minT) * 0.0045;
+          if (sweepT > maxT) sweepT = minT;
+          updatePlayhead(sweepT);
+          sweepRaf = requestAnimationFrame(step);
+        };
+        sweepRaf = requestAnimationFrame(step);
+      } else {
+        btn.innerHTML = '<svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg> Play Sweep';
+        if (sweepRaf) cancelAnimationFrame(sweepRaf);
+      }
+    }
+
+    function getProofTimeBounds() {
+      const cfg = STAGES[activeStage];
+      return {
+        minT: isZoomed ? Math.max(0, cfg.occStart - 0.5) : 0,
+        maxT: isZoomed ? Math.min(cfg.tMax, cfg.reacqEnd + 0.5) : cfg.tMax,
+      };
+    }
+
+    function renderProofChart(animate = true) {
+      const cfg = STAGES[activeStage], th = getSvgTheme(), svg = document.getElementById('proofSvg');
+      svg.innerHTML = ''; addGlowDefs(svg);
+      const is3 = cfg.panels === 3, W = 1040, H = is3 ? 530 : 415;
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      const mL = 62, mR = 54, { minT, maxT } = getProofTimeBounds();
+      const xOf = (t) => mL + ((t - minT) / (maxT - minT)) * (W - mL - mR);
+
+      const panels = is3
+        ? [
+            { y0: 24, h: 118, title: 'PANEL 1 — PELVIS HEADING (°) & TURN MODE PROBABILITY μ₂' },
+            { y0: 162, h: 190, title: 'PANEL 2 — CLASSICAL HOF OUTER-LATERAL MoS_ML (cm) & CONFORMAL CI' },
+            { y0: 372, h: 118, title: 'PANEL 3 — PREDICTED INSTABILITY RISK P(MoS_ML < 0 | z₁:t) & ABSTENTION FLAGS' },
+          ]
+        : [
+            { y0: 24, h: 130, title: 'PANEL 1 — UNWRAPPED PELVIS HEADING (°) & TURN MODE μ₂' },
+            { y0: 174, h: 200, title: 'PANEL 2 — CLASSICAL HOF OUTER-LATERAL MoS_ML (cm)' },
+          ];
+      const totalBot = panels[panels.length - 1].y0 + panels[panels.length - 1].h;
+
+      const xOcc1 = Math.max(mL, xOf(cfg.occStart)), xOcc2 = Math.min(W - mR, xOf(cfg.occEnd)), xRe2 = Math.min(W - mR, xOf(cfg.reacqEnd));
+      if (xOcc2 > xOcc1) {
+        el('rect', { x: xOcc1, y: panels[0].y0, width: xOcc2 - xOcc1, height: totalBot - panels[0].y0, fill: th.occFill }, svg);
+        el('text', { x: (xOcc1 + xOcc2) / 2, y: panels[0].y0 - 7, fill: th.occText, 'font-size': '10', 'font-family': 'JetBrains Mono', 'text-anchor': 'middle', 'font-weight': '600' }, svg).textContent = '0.50s LIMB-SWAP';
+      }
+      if (xRe2 > xOcc2) {
+        el('rect', { x: xOcc2, y: panels[0].y0, width: xRe2 - xOcc2, height: totalBot - panels[0].y0, fill: th.reacqFill }, svg);
+        el('text', { x: (xOcc2 + xRe2) / 2, y: panels[0].y0 - 7, fill: th.reacqText, 'font-size': '9.5', 'font-family': 'JetBrains Mono', 'text-anchor': 'middle', 'font-weight': '600' }, svg).textContent = '0.20s REACQ';
+      }
+
+      panels.forEach(p => {
+        el('rect', { x: mL, y: p.y0, width: W - mL - mR, height: p.h, fill: 'none', stroke: th.frame, rx: 6 }, svg);
+        el('text', { x: mL + 10, y: p.y0 + 16, fill: th.title, 'font-size': '10', 'font-family': 'JetBrains Mono', 'font-weight': '700' }, svg).textContent = p.title;
+        for (let g = 1; g < 4; g++) el('line', { x1: mL, y1: p.y0 + (p.h / 4) * g, x2: W - mR, y2: p.y0 + (p.h / 4) * g, stroke: th.grid }, svg);
+      });
+
+      for (let i = 0; i <= 8; i++) {
+        const tv = minT + (i / 8) * (maxT - minT), tx = xOf(tv);
+        el('line', { x1: tx, y1: panels[0].y0, x2: tx, y2: totalBot, stroke: th.gridFaint }, svg);
+        el('text', { x: tx, y: totalBot + 18, fill: th.axis, 'font-size': '10.5', 'font-family': 'JetBrains Mono', 'text-anchor': 'middle' }, svg).textContent = `${tv.toFixed(1)}s`;
+      }
+      el('text', { x: (mL + W - mR) / 2, y: totalBot + 33, fill: th.label, 'font-size': '10.5', 'text-anchor': 'middle', 'font-weight': '600' }, svg).textContent = 'Trial Time (seconds)';
+
+      const steps = 220, dt = (maxT - minT) / steps;
+      const p1 = panels[0], maxDeg = activeStage === 'p004' ? 380 : 200;
+      const yDeg = (d) => p1.y0 + p1.h - 12 - (d / maxDeg) * (p1.h - 32);
+      const yMu = (m) => p1.y0 + p1.h - 12 - m * (p1.h - 32);
+      [0, Math.round(maxDeg / 2), maxDeg].forEach(d => el('text', { x: mL - 8, y: yDeg(d) + 3, fill: th.axis, 'font-size': '9.5', 'font-family': 'JetBrains Mono', 'text-anchor': 'end' }, svg).textContent = `${d}°`);
+      [0, 0.5, 1.0].forEach(m => el('text', { x: W - mR + 8, y: yMu(m) + 3, fill: th.muText, 'font-size': '9.5', 'font-family': 'JetBrains Mono' }, svg).textContent = m.toFixed(1));
+
+      let muArea = `M ${xOf(minT)} ${yMu(0)}`, headPath = '';
+      for (let i = 0; i <= steps; i++) {
+        const t = minT + i * dt, x = xOf(t);
+        muArea += ` L ${x.toFixed(1)} ${yMu(cfg.mu2(t)).toFixed(1)}`;
+        headPath += `${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${yDeg(cfg.heading(t)).toFixed(1)} `;
+      }
+      muArea += ` L ${xOf(maxT)} ${yMu(0)} Z`;
+      el('path', { d: muArea, fill: th.muFill, stroke: th.muStroke, 'stroke-width': '1' }, svg);
+      el('path', { d: headPath, fill: 'none', stroke: th.gt, 'stroke-width': '2.3', class: animate ? 'trace-draw' : '', filter: th.glow }, svg);
+
+      const p2 = panels[1], yMos = (v) => p2.y0 + p2.h - 14 - ((v - cfg.yMin) / (cfg.yMax - cfg.yMin)) * (p2.h - 34);
+      cfg.yTicks.forEach(v => el('text', { x: mL - 8, y: yMos(v) + 3, fill: th.axis, 'font-size': '9.5', 'font-family': 'JetBrains Mono', 'text-anchor': 'end' }, svg).textContent = `${v}`);
+      const yZ = yMos(0);
+      el('line', { x1: mL, y1: yZ, x2: W - mR, y2: yZ, stroke: th.zero, 'stroke-width': '1.5', 'stroke-dasharray': '5 4' }, svg);
+      el('text', { x: W - mR - 8, y: yZ - 5, fill: th.zeroText, 'font-size': '9.5', 'font-family': 'JetBrains Mono', 'text-anchor': 'end', 'font-weight': '700' }, svg).textContent = 'Outer-Lateral Boundary (MoS = 0)';
+
+      if (is3) {
+        let u95 = [], l95 = [], u90 = [], l90 = [];
+        for (let i = 0; i <= steps; i++) {
+          const t = minT + i * dt, x = xOf(t).toFixed(1), m = cfg.imm(t), c90 = cfg.ci90(t), c95 = c90 * 1.28;
+          u95.push(`${x},${yMos(Math.min(cfg.yMax, m + c95)).toFixed(1)}`);
+          l95.unshift(`${x},${yMos(Math.max(cfg.yMin, m - c95)).toFixed(1)}`);
+          u90.push(`${x},${yMos(Math.min(cfg.yMax, m + c90)).toFixed(1)}`);
+          l90.unshift(`${x},${yMos(Math.max(cfg.yMin, m - c90)).toFixed(1)}`);
+        }
+        el('polygon', { points: u95.concat(l95).join(' '), fill: 'rgba(16,185,129,0.14)', stroke: 'rgba(16,185,129,0.3)', 'stroke-width': '0.8' }, svg);
+        el('polygon', { points: u90.concat(l90).join(' '), fill: 'rgba(16,185,129,0.25)' }, svg);
+      }
+      if (cfg.spline) {
+        let d = '';
+        for (let i = 0; i <= steps; i++) { const t = minT + i * dt; d += `${i === 0 ? 'M' : 'L'} ${xOf(t).toFixed(1)} ${yMos(Math.max(cfg.yMin, Math.min(cfg.yMax, cfg.spline(t)))).toFixed(1)} `; }
+        el('path', { d, fill: 'none', stroke: th.spline, 'stroke-width': '1.8', 'stroke-dasharray': '6 3 2 3' }, svg);
+      }
+      if (cfg.cv) {
+        let d = '';
+        for (let i = 0; i <= steps; i++) { const t = minT + i * dt; d += `${i === 0 ? 'M' : 'L'} ${xOf(t).toFixed(1)} ${yMos(Math.max(cfg.yMin, Math.min(cfg.yMax, cfg.cv(t)))).toFixed(1)} `; }
+        el('path', { d, fill: 'none', stroke: th.cv, 'stroke-width': '2.0', 'stroke-dasharray': '3 3' }, svg);
+      }
+      let gtD = '', immD = '';
+      for (let i = 0; i <= steps; i++) {
+        const t = minT + i * dt;
+        gtD += `${i === 0 ? 'M' : 'L'} ${xOf(t).toFixed(1)} ${yMos(cfg.gt(t)).toFixed(1)} `;
+        immD += `${i === 0 ? 'M' : 'L'} ${xOf(t).toFixed(1)} ${yMos(cfg.imm(t)).toFixed(1)} `;
+      }
+      el('path', { d: gtD, fill: 'none', stroke: th.gt, 'stroke-width': '2.4' }, svg);
+      el('path', { d: immD, fill: 'none', stroke: th.imm, 'stroke-width': '2.4', class: animate ? 'trace-draw' : '', filter: th.glow }, svg);
+
+      if (is3) {
+        const p3 = panels[2], yRisk = (r) => p3.y0 + p3.h - 12 - r * (p3.h - 32);
+        [0, 0.5, 1.0].forEach(r => el('text', { x: mL - 8, y: yRisk(r) + 3, fill: th.axis, 'font-size': '9.5', 'font-family': 'JetBrains Mono', 'text-anchor': 'end' }, svg).textContent = r.toFixed(1));
+        let riskD = '', trueBinD = '';
+        for (let i = 0; i <= steps; i++) {
+          const t = minT + i * dt, x = xOf(t), m = cfg.imm(t), c90 = cfg.ci90(t);
+          if (m - c90 < 0 && m + c90 > 0) el('rect', { x: x - 1.5, y: p3.y0 + 20, width: (W - mL - mR) / steps + 1.6, height: p3.h - 32, fill: th.flagFill }, svg);
+          riskD += `${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${yRisk(cfg.risk(t)).toFixed(1)} `;
+          trueBinD += `${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${yRisk(cfg.gt(t) < 0 ? 1 : 0).toFixed(1)} `;
+        }
+        el('path', { d: trueBinD, fill: 'none', stroke: th.trueBin, 'stroke-width': '1.3', 'stroke-dasharray': '2 3' }, svg);
+        el('path', { d: riskD, fill: 'none', stroke: th.risk, 'stroke-width': '2.3', class: animate ? 'trace-draw' : '', filter: th.glow }, svg);
+      }
+
+      el('line', { id: 'proofPlayhead', x1: xOf(Math.max(minT, Math.min(maxT, sweepT))), y1: panels[0].y0, x2: xOf(Math.max(minT, Math.min(maxT, sweepT))), y2: totalBot, stroke: th.playhead, 'stroke-width': '1.6', 'stroke-dasharray': '4 3' }, svg);
+      const overlay = el('rect', { x: mL, y: panels[0].y0, width: W - mL - mR, height: totalBot - panels[0].y0, fill: 'transparent' }, svg);
+      const tooltip = document.getElementById('proofTooltip');
+      overlay.addEventListener('mousemove', (ev) => {
+        const rect = svg.getBoundingClientRect();
+        const frac = Math.max(0, Math.min(1, (((ev.clientX - rect.left) / rect.width) * W - mL) / (W - mL - mR)));
+        const t = minT + frac * (maxT - minT);
+        sweepT = t; updatePlayhead(t);
+        const extra = is3
+          ? `<div>CV-Kalman: ${cfg.cv(t).toFixed(1)} cm</div><div>90% CI: ±${cfg.ci90(t).toFixed(1)} cm</div><div>P(MoS&lt;0): ${(cfg.risk(t) * 100).toFixed(0)}%</div>`
+          : `<div>CV-Kalman: ${cfg.cv(t).toFixed(1)} cm</div><div>Spline: ${cfg.spline(t).toFixed(1)} cm</div>`;
+        tooltip.innerHTML = `<div class="font-bold text-emerald-400 mb-1">t = ${t.toFixed(2)} s (${cfg.heading(t).toFixed(0)}°)</div><div>Ground-Truth: ${cfg.gt(t).toFixed(1)} cm</div><div>Turn-IMM: ${cfg.imm(t).toFixed(1)} cm</div>${extra}`;
+        tooltip.classList.remove('hidden');
+        tooltip.style.left = `${Math.min(rect.width - 175, Math.max(10, ev.clientX - rect.left + 14))}px`;
+        tooltip.style.top = `${Math.max(10, ev.clientY - rect.top - 10)}px`;
+      });
+      overlay.addEventListener('mouseleave', () => tooltip.classList.add('hidden'));
+
+      document.getElementById('proofLegend').innerHTML = is3
+        ? `<div class="flex flex-wrap items-center gap-4"><span class="inline-flex items-center gap-1.5"><span class="gt-swatch w-3.5 h-0.5"></span>Ground-Truth Hof MoS</span><span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-0.5 bg-emerald-500"></span>Turn-IMM Causal</span><span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-0.5 bg-amber-500"></span>CV-Kalman (Crashes)</span><span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-2.5 rounded-sm bg-emerald-500/35 border border-emerald-500/50"></span>90/95% Conformal CI</span><span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-2.5 rounded-sm bg-yellow-400/45 border border-yellow-500/60"></span>Flagged Uncertain</span></div><span class="font-mono text-[11px] text-slate-500">Hover anywhere on plot to inspect frame telemetry</span>`
+        : `<div class="flex flex-wrap items-center gap-4"><span class="inline-flex items-center gap-1.5"><span class="gt-swatch w-3.5 h-0.5"></span>Ground-Truth Hof MoS</span><span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-0.5 bg-emerald-500"></span>Strictly Causal Turn-IMM</span><span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-0.5 bg-amber-500"></span>World CV-Kalman</span><span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-0.5 bg-sky-500"></span>Offline Spline*</span></div><span class="font-mono text-[11px] text-slate-500">Hover anywhere on plot to inspect frame telemetry</span>`;
+      document.getElementById('proofCaption').textContent = cfg.caption;
+      updatePlayhead(Math.max(minT, Math.min(maxT, sweepT)));
+    }
+
+    function updatePlayhead(t) {
+      const cfg = STAGES[activeStage], { minT, maxT } = getProofTimeBounds();
+      const x = 62 + ((t - minT) / (maxT - minT)) * (1040 - 116);
+      const ph = document.getElementById('proofPlayhead');
+      if (ph) { ph.setAttribute('x1', x); ph.setAttribute('x2', x); }
+      document.getElementById('readT').textContent = `${t.toFixed(2)} s`;
+      document.getElementById('readHead').textContent = `${cfg.heading(t).toFixed(1)}°`;
+      document.getElementById('readMu').textContent = cfg.mu2(t).toFixed(2);
+      const m = cfg.imm(t);
+      document.getElementById('readMos').textContent = `${m >= 0 ? '+' : ''}${m.toFixed(1)} cm`;
+      const b = document.getElementById('readGateBadge');
+      if (t >= cfg.occStart && t <= cfg.occEnd) { b.textContent = '0.50s OCCLUSION GATE'; b.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40'; }
+      else if (t > cfg.occEnd && t <= cfg.reacqEnd) { b.textContent = '0.20s RE-ACQUISITION'; b.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40'; }
+      else { b.textContent = 'VISIBLE TRACKING'; b.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'; }
+    }
+
+    /* FIGURE A1: EXACT v2.1 KUL-DT-T RELIABILITY DIAGRAM */
+    function renderFigA1() {
+      const th = getSvgTheme(), svg = document.getElementById('figA1Svg');
+      svg.innerHTML = ''; addGlowDefs(svg);
+      const W = 540, H = 350, mL = 56, mR = 24, mT = 20, mB = 48;
+      const xS = (v) => mL + v * (W - mL - mR), yS = (v) => H - mB - v * (H - mT - mB);
+      [0, 0.2, 0.4, 0.6, 0.8, 1.0].forEach(t => {
+        el('line', { x1: xS(t), y1: mT, x2: xS(t), y2: H - mB, stroke: th.grid }, svg);
+        el('line', { x1: mL, y1: yS(t), x2: W - mR, y2: yS(t), stroke: th.grid }, svg);
+        el('text', { x: xS(t), y: H - mB + 16, fill: th.axis, 'font-size': '10', 'font-family': 'JetBrains Mono', 'text-anchor': 'middle' }, svg).textContent = t.toFixed(1);
+        el('text', { x: mL - 8, y: yS(t) + 3, fill: th.axis, 'font-size': '10', 'font-family': 'JetBrains Mono', 'text-anchor': 'end' }, svg).textContent = t.toFixed(1);
+      });
+      el('text', { x: (mL + W - mR) / 2, y: H - 10, fill: th.label, 'font-size': '11', 'text-anchor': 'middle', 'font-weight': '600' }, svg).textContent = 'Predicted Lateral Instability Probability P(MoS_ML < 0)';
+      el('text', { x: 16, y: (mT + H - mB) / 2, fill: th.label, 'font-size': '11', 'text-anchor': 'middle', 'font-weight': '600', transform: `rotate(-90 16 ${(mT + H - mB) / 2})` }, svg).textContent = 'Empirical Frequency (True MoS_ML < 0)';
+      el('line', { x1: xS(0), y1: yS(0), x2: xS(1), y2: yS(1), stroke: th.diag, 'stroke-width': '1.5', 'stroke-dasharray': '5 4' }, svg);
+
+      const raw100  = [[0.005,0.002],[0.145,0.048],[0.245,0.120],[0.345,0.252],[0.445,0.345],[0.550,0.475],[0.650,0.540],[0.750,0.635],[0.850,0.778],[0.960,0.905]];
+      const loso100 = [[0.005,0.002],[0.145,0.032],[0.245,0.110],[0.345,0.248],[0.445,0.340],[0.550,0.488],[0.650,0.530],[0.750,0.648],[0.850,0.798],[0.960,0.912]];
+      const loso33  = [[0.005,0.002],[0.145,0.015],[0.245,0.052],[0.345,0.142],[0.445,0.335],[0.550,0.270],[0.650,0.465],[0.750,0.565],[0.850,0.768],[0.955,0.935]];
+      const draw = (pts, c, w, glow) => {
+        el('path', { d: pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${xS(p[0]).toFixed(1)} ${yS(p[1]).toFixed(1)}`).join(' '), fill: 'none', stroke: c, 'stroke-width': w, filter: glow ? th.glow : '' }, svg);
+        pts.forEach(p => el('circle', { cx: xS(p[0]), cy: yS(p[1]), r: glow ? 3.8 : 2.8, fill: c }, svg));
+      };
+      draw(raw100, th.cv, 1.8, false);
+      draw(loso33, th.spline, activeRate === 'low' ? 2.8 : 1.7, activeRate === 'low');
+      draw(loso100, th.imm, activeRate === 'high' ? 2.8 : 1.7, activeRate === 'high');
+
+      const lg = el('g', { transform: `translate(${mL + 10}, ${mT + 8})` }, svg);
+      el('rect', { x: 0, y: 0, width: 248, height: 64, rx: 8, fill: th.legendBg, stroke: th.legendBorder }, lg);
+      [
+        { c: th.cv, t: 'Raw Turn-IMM MC 100Hz (ECE 0.010)' },
+        { c: th.imm, t: 'LOSO Conformal 100Hz (ECE 0.011)' },
+        { c: th.spline, t: 'LOSO Conformal 33.3Hz (ECE 0.018)' },
+      ].forEach((it, idx) => {
+        el('circle', { cx: 12, cy: 14 + idx * 18, r: 3.5, fill: it.c }, lg);
+        el('text', { x: 22, y: 18 + idx * 18, fill: th.legendText, 'font-size': '9.8', 'font-family': 'JetBrains Mono' }, lg).textContent = it.t;
+      });
+    }
+
+    /* FIGURE A2: EXACT v2.1 RISK-COVERAGE ABSTENTION CURVE */
+    function renderFigA2() {
+      const th = getSvgTheme(), svg = document.getElementById('figA2Svg');
+      svg.innerHTML = ''; addGlowDefs(svg);
+      const W = 540, H = 350, mL = 56, mR = 24, mT = 20, mB = 48;
+      const xS = (v) => mL + ((v - 50) / 50) * (W - mL - mR), yS = (v) => H - mB - (v / 7.5) * (H - mT - mB);
+      [50, 60, 70, 80, 90, 100].forEach(t => {
+        el('line', { x1: xS(t), y1: mT, x2: xS(t), y2: H - mB, stroke: th.grid }, svg);
+        el('text', { x: xS(t), y: H - mB + 16, fill: th.axis, 'font-size': '10', 'font-family': 'JetBrains Mono', 'text-anchor': 'middle' }, svg).textContent = `${t}%`;
+      });
+      [0, 1, 2, 3, 4, 5, 6, 7].forEach(t => {
+        el('line', { x1: mL, y1: yS(t), x2: W - mR, y2: yS(t), stroke: th.grid }, svg);
+        el('text', { x: mL - 8, y: yS(t) + 3, fill: th.axis, 'font-size': '10', 'font-family': 'JetBrains Mono', 'text-anchor': 'end' }, svg).textContent = `${t}%`;
+      });
+      el('text', { x: (mL + W - mR) / 2, y: H - 10, fill: th.label, 'font-size': '11', 'text-anchor': 'middle', 'font-weight': '600' }, svg).textContent = 'Retained Clinical Frames (%)';
+      el('text', { x: 16, y: (mT + H - mB) / 2, fill: th.label, 'font-size': '11', 'text-anchor': 'middle', 'font-weight': '600', transform: `rotate(-90 16 ${(mT + H - mB) / 2})` }, svg).textContent = 'Silent Stability Decision-Flip Rate (%)';
+
+      el('line', { x1: mL, y1: yS(6.21), x2: W - mR, y2: yS(6.21), stroke: th.zero, 'stroke-width': '2', 'stroke-dasharray': '4 4' }, svg);
+
+      const c100 = [[50,0.0],[75,0.0],[84,0.01],[88.6,0.03],[91,0.14],[94,0.34],[96,0.68],[98,1.15],[100,1.70]];
+      const c33  = [[50,0.0],[75,0.0],[83,0.03],[86.0,0.07],[90,0.25],[93,0.52],[96,1.02],[98,1.58],[100,2.19]];
+      const cOcc = [[50,0.0],[75,0.0],[83,0.02],[85.2,0.03],[90,0.24],[93,0.54],[96,1.08],[98,1.62],[100,2.19]];
+      const draw = (pts, col, w, dash, glow) => el('path', { d: pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${xS(p[0]).toFixed(1)} ${yS(p[1]).toFixed(1)}`).join(' '), fill: 'none', stroke: col, 'stroke-width': w, 'stroke-dasharray': dash || '', filter: glow ? th.glow : '' }, svg);
+      draw(c33, th.spline, activeRate === 'low' ? 2.8 : 1.8, '7 3 2 3', activeRate === 'low');
+      draw(c100, th.imm, activeRate === 'high' ? 2.8 : 1.8, '', activeRate === 'high');
+      draw(cOcc, th.risk, 2.2, '5 4', false);
+
+      const lg = el('g', { transform: `translate(${mL + 10}, ${mT + 8})` }, svg);
+      el('rect', { x: 0, y: 0, width: 268, height: 78, rx: 8, fill: th.legendBg, stroke: th.legendBorder }, lg);
+      [
+        { c: th.zero, t: 'Causal CV-Kalman (No Unc.: 6.21%)' },
+        { c: th.imm, t: 'Turn-IMM Conformal (100Hz Occ+Re)' },
+        { c: th.spline, t: 'Turn-IMM Conformal (33.3Hz Occ+Re)' },
+        { c: th.risk, t: 'Turn-IMM Conformal (100Hz Occ Only)' },
+      ].forEach((it, idx) => {
+        el('line', { x1: 8, y1: 14 + idx * 17, x2: 22, y2: 14 + idx * 17, stroke: it.c, 'stroke-width': '2.4' }, lg);
+        el('text', { x: 28, y: 17 + idx * 17, fill: th.legendText, 'font-size': '9.4', 'font-family': 'JetBrains Mono' }, lg).textContent = it.t;
+      });
+    }
+
+    /* FIGURE B1: EXACT v2.1 27-SUBJECT SCATTER (study_clinical_retention.png) */
+    function renderFigB1() {
+      const th = getSvgTheme(), svg = document.getElementById('figB1Svg');
+      svg.innerHTML = ''; addGlowDefs(svg);
+      const W = 540, H = 350, mL = 56, mR = 24, mT = 18, mB = 48, minV = -6.5, maxV = 12.2;
+      const xS = (v) => mL + ((v - minV) / (maxV - minV)) * (W - mL - mR), yS = (v) => H - mB - ((v - minV) / (maxV - minV)) * (H - mT - mB);
+      [-5, -2.5, 0, 2.5, 5, 7.5, 10].forEach(v => {
+        el('line', { x1: xS(v), y1: mT, x2: xS(v), y2: H - mB, stroke: th.grid }, svg);
+        el('line', { x1: mL, y1: yS(v), x2: W - mR, y2: yS(v), stroke: th.grid }, svg);
+        el('text', { x: xS(v), y: H - mB + 16, fill: th.axis, 'font-size': '9.5', 'font-family': 'JetBrains Mono', 'text-anchor': 'middle' }, svg).textContent = v;
+        el('text', { x: mL - 8, y: yS(v) + 3, fill: th.axis, 'font-size': '9.5', 'font-family': 'JetBrains Mono', 'text-anchor': 'end' }, svg).textContent = v;
+      });
+      el('text', { x: (mL + W - mR) / 2, y: H - 10, fill: th.label, 'font-size': '11', 'text-anchor': 'middle', 'font-weight': '600' }, svg).textContent = 'Ground-Truth 5th-Pct Outer-Lateral MoS_ML (cm)';
+      el('text', { x: 16, y: (mT + H - mB) / 2, fill: th.label, 'font-size': '11', 'text-anchor': 'middle', 'font-weight': '600', transform: `rotate(-90 16 ${(mT + H - mB) / 2})` }, svg).textContent = 'Reconstructed 5th-Pct MoS_ML (cm)';
+      el('line', { x1: xS(minV), y1: yS(minV), x2: xS(maxV), y2: yS(maxV), stroke: th.diag, 'stroke-width': '1.5', 'stroke-dasharray': '5 4' }, svg);
+
+      const freezers = [[1.8,-0.7],[7.6,5.5],[7.6,7.5],[8.3,6.3],[8.3,7.1],[8.4,7.8],[9.2,8.6],[9.4,8.1],[9.5,8.6],[9.7,8.7],[10.0,8.9],[10.5,10.6],[10.8,9.2]];
+      const nonFreezers = [[-3.7,-4.8],[1.0,-1.1],[1.7,0.1],[2.7,2.5],[3.8,2.5],[4.2,3.0],[5.3,3.3],[6.6,5.1],[7.8,7.0],[8.0,6.5],[8.1,7.1],[8.3,6.9],[9.5,8.4],[10.4,10.0]];
+      const cvPts = [[-3.7,-4.4],[1.0,-1.0],[1.7,-0.3],[2.7,0.1],[3.8,-0.8],[4.2,0.9],[5.3,1.0],[6.6,1.6],[7.6,-1.1],[7.6,1.6],[7.8,-0.1],[8.0,-0.4],[8.1,1.5],[8.3,2.5],[8.3,3.2],[8.3,1.8],[8.3,0.7],[8.4,1.7],[9.2,4.1],[9.4,0.6],[9.5,2.8],[9.5,-0.7],[9.7,-1.6],[10.0,1.8],[10.4,2.4],[10.5,-0.7],[10.8,0.6]];
+
+      cvPts.forEach(([gx, gy]) => { const cx = xS(gx), cy = yS(gy); el('path', { d: `M ${cx - 3.5} ${cy - 3.5} L ${cx + 3.5} ${cy + 3.5} M ${cx + 3.5} ${cy - 3.5} L ${cx - 3.5} ${cy + 3.5}`, stroke: th.cv, 'stroke-width': '1.8', opacity: '0.88' }, svg); });
+      freezers.forEach(([gx, gy]) => el('circle', { cx: xS(gx), cy: yS(gy), r: '4.6', fill: th.imm, stroke: '#064e3b', 'stroke-width': '1.2', filter: th.glow }, svg));
+      nonFreezers.forEach(([gx, gy]) => { const cx = xS(gx), cy = yS(gy); el('polygon', { points: `${cx},${cy - 5} ${cx - 4.8},${cy + 4} ${cx + 4.8},${cy + 4}`, fill: th.spline, stroke: '#0c4a6e', 'stroke-width': '1' }, svg); });
+
+      const lg = el('g', { transform: `translate(${mL + 8}, ${mT + 6})` }, svg);
+      el('rect', { x: 0, y: 0, width: 236, height: 64, rx: 8, fill: th.legendBg, stroke: th.legendBorder }, lg);
+      el('path', { d: 'M 10 11 L 16 17 M 16 11 L 10 17', stroke: th.cv, 'stroke-width': '1.8' }, lg);
+      el('text', { x: 24, y: 17, fill: th.legendText, 'font-size': '9.4', 'font-family': 'JetBrains Mono' }, lg).textContent = 'CV-Kalman (ρ=0.350, MAE 6.30cm)';
+      el('circle', { cx: 13, cy: 32, r: 4, fill: th.imm }, lg);
+      el('text', { x: 24, y: 35, fill: th.legendText, 'font-size': '9.4', 'font-family': 'JetBrains Mono' }, lg).textContent = 'Turn-IMM Freezer (ρ=0.966)';
+      el('polygon', { points: '13,46 9,53 17,53', fill: th.spline }, lg);
+      el('text', { x: 24, y: 53, fill: th.legendText, 'font-size': '9.4', 'font-family': 'JetBrains Mono' }, lg).textContent = 'Turn-IMM Non-Freezer (MAE 0.73cm)';
+    }
+
+    /* FIGURE B2: 4-METHOD FRAME-RATE ROBUSTNESS BARS */
+    function renderFigB2() {
+      const th = getSvgTheme(), svg = document.getElementById('figB2Svg');
+      svg.innerHTML = ''; addGlowDefs(svg);
+      const W = 540, H = 350, mL = 56, mR = 20, mT = 26, mB = 54;
+      const yS = (v) => H - mB - (v / 6.5) * (H - mT - mB);
+      [0, 1, 2, 3, 4, 5, 6].forEach(v => {
+        el('line', { x1: mL, y1: yS(v), x2: W - mR, y2: yS(v), stroke: th.grid }, svg);
+        el('text', { x: mL - 8, y: yS(v) + 3, fill: th.axis, 'font-size': '10', 'font-family': 'JetBrains Mono', 'text-anchor': 'end' }, svg).textContent = v;
+      });
+      el('text', { x: 16, y: (mT + H - mB) / 2, fill: th.label, 'font-size': '11', 'text-anchor': 'middle', 'font-weight': '600', transform: `rotate(-90 16 ${(mT + H - mB) / 2})` }, svg).textContent = 'Turning Outer-Lateral MoS_ML MAE (cm)';
+
+      const groups = [
+        { name: 'Offline Spline*', v100: 4.41, v33: 4.53 },
+        { name: 'World CV-KF', v100: 5.38, v33: 5.07 },
+        { name: 'Gated World CV', v100: 5.08, v33: 4.68 },
+        { name: 'Turn-IMM (Ours)', v100: 1.59, v33: 1.84 },
+      ];
+      const slotW = (W - mL - mR) / 4, barW = 36;
+      groups.forEach((g, idx) => {
+        const cx = mL + idx * slotW + slotW / 2, x1 = cx - barW - 3, x2 = cx + 3;
+        const y1 = yS(g.v100), y2 = yS(g.v33);
+        el('rect', { x: x1, y: y1, width: barW, height: H - mB - y1, rx: 5, fill: th.imm, opacity: activeRate === 'high' ? '0.95' : '0.45', filter: idx === 3 ? th.glow : '' }, svg);
+        el('text', { x: x1 + barW / 2, y: y1 - 6, fill: th.bar100Text, 'font-size': '10.5', 'font-family': 'JetBrains Mono', 'text-anchor': 'middle', 'font-weight': '700' }, svg).textContent = g.v100.toFixed(2);
+        el('rect', { x: x2, y: y2, width: barW, height: H - mB - y2, rx: 5, fill: th.spline, opacity: activeRate === 'low' ? '0.95' : '0.45' }, svg);
+        el('text', { x: x2 + barW / 2, y: y2 - 6, fill: th.bar33Text, 'font-size': '10.5', 'font-family': 'JetBrains Mono', 'text-anchor': 'middle', 'font-weight': '700' }, svg).textContent = g.v33.toFixed(2);
+        el('text', { x: cx, y: H - mB + 22, fill: idx === 3 ? th.barNameHi : th.barName, 'font-size': '10', 'text-anchor': 'middle', 'font-weight': idx === 3 ? '700' : '500' }, svg).textContent = g.name;
+      });
+      const lg = el('g', { transform: `translate(${W - 210}, ${mT - 4})` }, svg);
+      el('rect', { x: 0, y: 0, width: 185, height: 42, rx: 8, fill: th.legendBg, stroke: th.legendBorder }, lg);
+      el('rect', { x: 10, y: 10, width: 12, height: 8, rx: 2, fill: th.imm }, lg);
+      el('text', { x: 28, y: 18, fill: th.legendText, 'font-size': '9.5', 'font-family': 'JetBrains Mono' }, lg).textContent = 'Native 100 Hz (MoCap)';
+      el('rect', { x: 10, y: 25, width: 12, height: 8, rx: 2, fill: th.spline }, lg);
+      el('text', { x: 28, y: 33, fill: th.legendText, 'font-size': '9.5', 'font-family': 'JetBrains Mono' }, lg).textContent = '33.3 Hz (Video Rate)';
+    }
+
+    /* FIGURE C1: TWO-CONTINENT 4-METHOD BARS */
+    function renderFigC1() {
+      const th = getSvgTheme(), svg = document.getElementById('figC1Svg');
+      svg.innerHTML = ''; addGlowDefs(svg);
+      const W = 540, H = 350, mL = 50, mR = 14, mT = 26, mB = 60;
+      const yS = (v) => H - mB - (v / 9.2) * (H - mT - mB);
+      [0, 2, 4, 6, 8].forEach(v => {
+        el('line', { x1: mL, y1: yS(v), x2: W - mR, y2: yS(v), stroke: th.grid }, svg);
+        el('text', { x: mL - 8, y: yS(v) + 3, fill: th.axis, 'font-size': '10', 'font-family': 'JetBrains Mono', 'text-anchor': 'end' }, svg).textContent = v;
+      });
+      el('text', { x: 15, y: (mT + H - mB) / 2, fill: th.label, 'font-size': '10.5', 'text-anchor': 'middle', 'font-weight': '600', transform: `rotate(-90 15 ${(mT + H - mB) / 2})` }, svg).textContent = 'Turning Outer-Lateral MoS_ML MAE (cm)';
+
+      const cohorts = [
+        { l1: 'KUL-DT-T', l2: '100 Hz', l3: '(N=593)', sp: 4.41, cv: 5.38, gcv: 5.08, imm: 1.59, rate: 'high' },
+        { l1: 'KUL-DT-T', l2: '33.3 Hz', l3: '(N=593)', sp: 4.53, cv: 5.07, gcv: 4.68, imm: 1.84, rate: 'low' },
+        { l1: 'E-LC (US)', l2: '120 Hz', l3: '(N=561)', sp: 5.41, cv: 7.77, gcv: 7.40, imm: 2.67, rate: 'high' },
+        { l1: 'E-LC (US)', l2: '30.0 Hz', l3: '(N=561)', sp: 5.82, cv: 7.10, gcv: 6.60, imm: 2.80, rate: 'low' },
+      ];
+      const slotW = (W - mL - mR) / 4, bw = 20;
+      el('line', { x1: mL + 2 * slotW, y1: mT, x2: mL + 2 * slotW, y2: H - mB, stroke: th.frame, 'stroke-dasharray': '4 4' }, svg);
+
+      cohorts.forEach((c, idx) => {
+        const cx = mL + idx * slotW + slotW / 2, isHi = c.rate === activeRate, op = isHi ? '0.96' : '0.42';
+        const drawB = (x, val, col, tc, glow) => {
+          const y = yS(val);
+          el('rect', { x, y, width: bw, height: H - mB - y, rx: 3.5, fill: col, opacity: op, filter: glow && isHi ? th.glow : '' }, svg);
+          el('text', { x: x + bw / 2, y: y - 4, fill: tc, 'font-size': '8.5', 'font-family': 'JetBrains Mono', 'text-anchor': 'middle', 'font-weight': '700', opacity: isHi ? '1' : '0.6' }, svg).textContent = val.toFixed(2);
+        };
+        drawB(cx - bw * 2 - 4, c.sp, th.spline, th.bar33Text, false);
+        drawB(cx - bw * 1 - 1.3, c.cv, th.cv, th.barCvText, false);
+        drawB(cx + 1.3, c.gcv, th.gcv, th.barGcvText, false);
+        drawB(cx + bw * 1 + 4, c.imm, th.imm, th.bar100Text, true);
+
+        el('text', { x: cx, y: H - mB + 16, fill: isHi ? th.label : th.axis, 'font-size': '9.8', 'font-weight': '700', 'text-anchor': 'middle' }, svg).textContent = c.l1;
+        el('text', { x: cx, y: H - mB + 29, fill: isHi ? th.barNameHi : th.axis, 'font-size': '9.4', 'font-family': 'JetBrains Mono', 'text-anchor': 'middle' }, svg).textContent = c.l2;
+        el('text', { x: cx, y: H - mB + 41, fill: th.axis, 'font-size': '8.6', 'font-family': 'JetBrains Mono', 'text-anchor': 'middle' }, svg).textContent = c.l3;
+      });
+      const lg = el('g', { transform: `translate(${mL + 6}, ${mT - 10})` }, svg);
+      el('rect', { x: 0, y: 0, width: 224, height: 70, rx: 8, fill: th.legendBg, stroke: th.legendBorder }, lg);
+      [{ c: th.spline, t: 'Offline Spline*' }, { c: th.cv, t: 'World CV-Kalman' }, { c: th.gcv, t: 'Gated+Damped World CV' }, { c: th.imm, t: 'Proposed Turn-IMM (Frozen)' }].forEach((it, idx) => {
+        el('rect', { x: 10, y: 8 + idx * 15, width: 11, height: 8, rx: 2, fill: it.c }, lg);
+        el('text', { x: 26, y: 15 + idx * 15, fill: th.legendText, 'font-size': '9.2', 'font-family': 'JetBrains Mono' }, lg).textContent = it.t;
+      });
+    }
+
+    /* FIGURE C2: EXACT v2.1 E-LC RELIABILITY DIAGRAM */
+    function renderFigC2() {
+      const th = getSvgTheme(), svg = document.getElementById('figC2Svg');
+      svg.innerHTML = ''; addGlowDefs(svg);
+      const W = 540, H = 350, mL = 56, mR = 24, mT = 20, mB = 48;
+      const xS = (v) => mL + v * (W - mL - mR), yS = (v) => H - mB - v * (H - mT - mB);
+      [0, 0.2, 0.4, 0.6, 0.8, 1.0].forEach(t => {
+        el('line', { x1: xS(t), y1: mT, x2: xS(t), y2: H - mB, stroke: th.grid }, svg);
+        el('line', { x1: mL, y1: yS(t), x2: W - mR, y2: yS(t), stroke: th.grid }, svg);
+        el('text', { x: xS(t), y: H - mB + 16, fill: th.axis, 'font-size': '10', 'font-family': 'JetBrains Mono', 'text-anchor': 'middle' }, svg).textContent = t.toFixed(1);
+        el('text', { x: mL - 8, y: yS(t) + 3, fill: th.axis, 'font-size': '10', 'font-family': 'JetBrains Mono', 'text-anchor': 'end' }, svg).textContent = t.toFixed(1);
+      });
+      el('text', { x: (mL + W - mR) / 2, y: H - 10, fill: th.label, 'font-size': '11', 'text-anchor': 'middle', 'font-weight': '600' }, svg).textContent = 'Predicted Lateral Instability Probability P(MoS_ML < 0)';
+      el('text', { x: 16, y: (mT + H - mB) / 2, fill: th.label, 'font-size': '11', 'text-anchor': 'middle', 'font-weight': '600', transform: `rotate(-90 16 ${(mT + H - mB) / 2})` }, svg).textContent = 'Empirical Frequency (True MoS_ML < 0)';
+      el('line', { x1: xS(0), y1: yS(0), x2: xS(1), y2: yS(1), stroke: th.diag, 'stroke-width': '1.5', 'stroke-dasharray': '5 4' }, svg);
+
+      const raw120  = [[0.005,0.001],[0.145,0.018],[0.245,0.080],[0.345,0.242],[0.445,0.262],[0.548,0.468],[0.648,0.732],[0.750,0.808],[0.848,0.625],[0.980,0.892]];
+      const zs120   = [[0.005,0.001],[0.145,0.010],[0.245,0.086],[0.345,0.200],[0.445,0.278],[0.548,0.485],[0.648,0.742],[0.752,0.762],[0.848,0.608],[0.980,0.898]];
+      const zs30    = [[0.005,0.001],[0.145,0.005],[0.245,0.022],[0.345,0.172],[0.445,0.184],[0.548,0.168],[0.648,0.428],[0.750,0.520],[0.845,0.635],[0.962,0.910]];
+      const loso120 = [[0.005,0.001],[0.145,0.002],[0.245,0.032],[0.345,0.130],[0.445,0.270],[0.548,0.540],[0.650,0.760],[0.745,0.710],[0.850,0.512],[0.975,0.972]];
+      const draw = (pts, c, w, glow, dash) => {
+        el('path', { d: pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${xS(p[0]).toFixed(1)} ${yS(p[1]).toFixed(1)}`).join(' '), fill: 'none', stroke: c, 'stroke-width': w, 'stroke-dasharray': dash || '', filter: glow ? th.glow : '' }, svg);
+        pts.forEach(p => el('circle', { cx: xS(p[0]), cy: yS(p[1]), r: glow ? 3.8 : 2.8, fill: c }, svg));
+      };
+      draw(raw120, th.cv, 1.8, false);
+      draw(zs30, th.spline, activeRate === 'low' ? 2.8 : 1.7, activeRate === 'low');
+      draw(zs120, th.imm, activeRate === 'high' ? 2.8 : 1.8, activeRate === 'high');
+      draw(loso120, th.risk, 1.8, false, '4 3');
+
+      const lg = el('g', { transform: `translate(${mL + 8}, ${mT + 6})` }, svg);
+      el('rect', { x: 0, y: 0, width: 256, height: 78, rx: 8, fill: th.legendBg, stroke: th.legendBorder }, lg);
+      [
+        { c: th.cv, t: 'Raw MC E-LC 120 Hz (ECE=0.003)' },
+        { c: th.imm, t: 'Zero-Shot KUL→E-LC 120Hz (0.003)' },
+        { c: th.spline, t: 'Zero-Shot KUL→E-LC 30Hz (0.005)' },
+        { c: th.risk, t: 'In-Site E-LC LOSO 120Hz (0.006)' },
+      ].forEach((it, idx) => {
+        el('circle', { cx: 12, cy: 14 + idx * 17, r: 3.5, fill: it.c }, lg);
+        el('text', { x: 22, y: 17 + idx * 17, fill: th.legendText, 'font-size': '9.4', 'font-family': 'JetBrains Mono' }, lg).textContent = it.t;
+      });
+    }
+
+    /* SECTION 06: COMPONENT ABLATION HORIZONTAL BAR CHART */
+    function renderAblationChart() {
+      const th = getSvgTheme(), svg = document.getElementById('figAblationSvg');
+      svg.innerHTML = ''; addGlowDefs(svg);
+      const W = 540, H = 305, mL = 165, mR = 54, mT = 10, mB = 34;
+      const xS = (v) => mL + (v / 6.2) * (W - mL - mR);
+      [0, 1, 2, 3, 4, 5, 6].forEach(v => {
+        el('line', { x1: xS(v), y1: mT, x2: xS(v), y2: H - mB, stroke: th.grid }, svg);
+        el('text', { x: xS(v), y: H - mB + 15, fill: th.axis, 'font-size': '9.5', 'font-family': 'JetBrains Mono', 'text-anchor': 'middle' }, svg).textContent = v;
+      });
+      el('text', { x: (mL + W - mR) / 2, y: H - 5, fill: th.label, 'font-size': '10.5', 'text-anchor': 'middle', 'font-weight': '600' }, svg).textContent = 'Turning Outer-Lateral MoS_ML MAE (cm)';
+
+      const rows = [
+        { name: 'Full 2-Mode Turn-IMM', v: 1.59, c: th.imm, hi: true },
+        { name: 'w/o Pelvis Turn Mode', v: 1.61, c: th.spline },
+        { name: '1-Mode Limb KF', v: 1.56, c: th.spline },
+        { name: 'w/o Bone-Arc Coast', v: 1.62, c: th.spline },
+        { name: 'w/o Re-Acq Ramp', v: 1.58, c: th.spline },
+        { name: 'w/o Mahalanobis Gate', v: 2.39, c: th.spline },
+        { name: 'w/o Tier-2 Anat. Gate', v: 4.78, c: th.spline },
+        { name: 'w/o Anti-Swap Gate', v: 4.74, c: th.cv },
+        { name: 'Gated+Damped World CV', v: 5.08, c: th.gcv },
+        { name: 'World CV-Kalman', v: 5.38, c: th.zero },
+      ];
+      const rh = (H - mT - mB) / rows.length, bh = 18;
+      rows.forEach((r, i) => {
+        const y = mT + i * rh + (rh - bh) / 2;
+        el('text', { x: mL - 8, y: y + bh / 2 + 3.5, fill: r.hi ? th.barNameHi : th.label, 'font-size': '9.8', 'font-family': 'JetBrains Mono', 'font-weight': r.hi ? '700' : '500', 'text-anchor': 'end' }, svg).textContent = r.name;
+        el('rect', { x: xS(0), y, width: xS(r.v) - xS(0), height: bh, rx: 3.5, fill: r.c, opacity: r.hi ? '0.96' : '0.82', filter: r.hi ? th.glow : '' }, svg);
+        el('text', { x: xS(r.v) + 6, y: y + bh / 2 + 3.5, fill: r.hi ? th.bar100Text : th.axis, 'font-size': '9.6', 'font-family': 'JetBrains Mono', 'font-weight': '700' }, svg).textContent = `${r.v.toFixed(2)} cm`;
+      });
+    }
+
+    /* PHYSICS LAB RADAR + POSTERIOR PDF */
+    function updatePhysicsLab(val) {
+      const th = getSvgTheme(), f = parseInt(val, 10), sec = (f / 30).toFixed(2);
+      const mean = 4.0, sigma = 1.15 + Math.pow(f / 25, 1.12) * 5.3;
+      const half90 = 1.645 * sigma, half95 = 1.96 * sigma;
+      const risk = normalCdf((0 - mean) / sigma) * 100, straddles = mean - half90 < 0;
+
+      document.getElementById('simFramesLbl').textContent = `${f} frames (${sec} s)`;
+      document.getElementById('simWidth90').textContent = `±${half90.toFixed(1)} cm`;
+      document.getElementById('simRiskPct').textContent = `${risk.toFixed(1)}%`;
+      const vEl = document.getElementById('simVerdict');
+      vEl.textContent = straddles ? 'ABSTAIN' : 'TRUST';
+      vEl.className = straddles ? 'text-xs sm:text-sm font-bold text-rose-400 mt-1' : 'text-xs sm:text-sm font-bold text-emerald-400 mt-1';
+      document.getElementById('simNote').textContent = straddles
+        ? `At ${f} occluded frames (${sec} s), the central MoS_ML estimate is still +4.0 cm, but the 90% conformal band ([${(mean - half90).toFixed(1)}, +${(mean + half90).toFixed(1)}] cm) straddles 0 cm — triggering safe abstention instead of a false-confidence clearance.`
+        : `At ${f} occluded frames (${sec} s), the entire 90% conformal band ([+${(mean - half90).toFixed(1)}, +${(mean + half90).toFixed(1)}] cm) stays inside the outer-lateral foot edge, certifying the frame as trustworthy.`;
+
+      const radar = document.getElementById('simRadarSvg');
+      radar.innerHTML = ''; addGlowDefs(radar);
+      [55, 105, 155].forEach(r => el('circle', { cx: 250, cy: 150, r, fill: 'none', stroke: th.radarRing, 'stroke-dasharray': '3 4' }, radar));
+      el('polygon', { points: '175,85 335,85 345,215 165,215', fill: 'rgba(14,165,233,0.08)', stroke: 'rgba(14,165,233,0.45)', 'stroke-width': '1.5', 'stroke-dasharray': '5 3' }, radar);
+      el('rect', { x: 165, y: 102, width: 38, height: 96, rx: 14, fill: f > 3 ? 'rgba(244,63,94,0.16)' : 'rgba(14,165,233,0.16)', stroke: f > 3 ? th.zero : th.spline, 'stroke-width': '2', 'stroke-dasharray': f > 3 ? '4 3' : '' }, radar);
+      el('text', { x: 184, y: 215, fill: f > 3 ? th.radarOccText : th.radarFootText, 'font-size': '9.5', 'font-family': 'JetBrains Mono', 'text-anchor': 'middle', 'font-weight': '600' }, radar).textContent = f > 3 ? 'OCCLUDED FOOT' : 'OUTER FOOT';
+      el('rect', { x: 302, y: 102, width: 38, height: 96, rx: 14, fill: 'rgba(14,165,233,0.16)', stroke: th.spline, 'stroke-width': '2' }, radar);
+      el('text', { x: 321, y: 215, fill: th.radarFootText, 'font-size': '9.5', 'font-family': 'JetBrains Mono', 'text-anchor': 'middle', 'font-weight': '600' }, radar).textContent = 'STANCE FOOT';
+      el('line', { x1: 165, y1: 28, x2: 165, y2: 272, stroke: th.zero, 'stroke-width': '2', 'stroke-dasharray': '5 4' }, radar);
+      el('text', { x: 158, y: 42, fill: th.zeroText, 'font-size': '10', 'font-family': 'JetBrains Mono', 'text-anchor': 'end', 'font-weight': '700' }, radar).textContent = 'OUTER BoS (MoS=0)';
+      el('line', { x1: 262, y1: 150, x2: 216, y2: 150, stroke: th.risk, 'stroke-width': '2.5' }, radar);
+      el('circle', { cx: 262, cy: 150, r: 5.5, fill: th.radarCom }, radar);
+      el('text', { x: 262, y: 138, fill: th.label, 'font-size': '10', 'font-family': 'JetBrains Mono', 'text-anchor': 'middle', 'font-weight': '600' }, radar).textContent = 'CoM';
+      const rx95 = Math.min(175, half95 * 10.5), ry95 = Math.min(110, rx95 * 0.62), rx90 = Math.min(150, half90 * 10.5), ry90 = Math.min(92, rx90 * 0.62);
+      el('ellipse', { cx: 208, cy: 150, rx: rx95, ry: ry95, fill: straddles ? 'rgba(244,63,94,0.11)' : 'rgba(16,185,129,0.12)', stroke: straddles ? 'rgba(225,29,72,0.45)' : 'rgba(5,150,105,0.45)', 'stroke-width': '1.2', 'stroke-dasharray': '4 3' }, radar);
+      el('ellipse', { cx: 208, cy: 150, rx: rx90, ry: ry90, fill: straddles ? 'rgba(244,63,94,0.20)' : 'rgba(16,185,129,0.22)', stroke: straddles ? th.zero : th.imm, 'stroke-width': '1.8', filter: th.glow }, radar);
+      el('circle', { cx: 208, cy: 150, r: 5.5, fill: th.radarXcom, stroke: th.radarXcomStroke, 'stroke-width': '1.5' }, radar);
+      el('text', { x: 208, y: 138, fill: th.radarXcomText, 'font-size': '10.5', 'font-family': 'JetBrains Mono', 'text-anchor': 'middle', 'font-weight': '700' }, radar).textContent = 'XCoM (+4cm)';
+
+      const pdf = document.getElementById('simPdfSvg');
+      pdf.innerHTML = ''; addGlowDefs(pdf);
+      const pW = 500, pH = 215, pmL = 36, pmR = 20, pmT = 18, pmB = 34;
+      const xP = (x) => pmL + ((x + 18) / 38) * (pW - pmL - pmR), yP = (d) => pH - pmB - (d / 0.34) * (pH - pmT - pmB);
+      const gauss = (x) => (1 / (sigma * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * Math.pow((x - mean) / sigma, 2));
+      [-15, -10, -5, 0, 5, 10, 15].forEach(t => {
+        el('line', { x1: xP(t), y1: pmT, x2: xP(t), y2: pH - pmB, stroke: th.grid }, pdf);
+        el('text', { x: xP(t), y: pH - 12, fill: t === 0 ? th.zeroText : th.axis, 'font-size': '10', 'font-family': 'JetBrains Mono', 'text-anchor': 'middle', 'font-weight': t === 0 ? '700' : '400' }, pdf).textContent = `${t}`;
+      });
+      let fullPath = '', tailPoly = `M ${xP(-18)} ${yP(0)}`, fullFill = `M ${xP(-18)} ${yP(0)}`;
+      for (let x = -18; x <= 20; x += 0.25) {
+        const px = xP(x).toFixed(1), py = yP(Math.min(0.34, gauss(x))).toFixed(1);
+        fullPath += `${x === -18 ? 'M' : 'L'} ${px} ${py} `; fullFill += ` L ${px} ${py}`;
+        if (x <= 0) tailPoly += ` L ${px} ${py}`;
+      }
+      el('path', { d: `${fullFill} L ${xP(20)} ${yP(0)} Z`, fill: 'rgba(16,185,129,0.16)' }, pdf);
+      el('path', { d: `${tailPoly} L ${xP(0)} ${yP(0)} Z`, fill: 'rgba(244,63,94,0.42)' }, pdf);
+      el('path', { d: fullPath, fill: 'none', stroke: th.pdfLine, 'stroke-width': '2.4', filter: th.glow }, pdf);
+      el('line', { x1: xP(0), y1: pmT, x2: xP(0), y2: pH - pmB, stroke: th.zero, 'stroke-width': '1.8', 'stroke-dasharray': '4 3' }, pdf);
+      el('line', { x1: xP(mean), y1: pmT + 10, x2: xP(mean), y2: pH - pmB, stroke: th.pdfMean, 'stroke-width': '1.4', 'stroke-dasharray': '3 3' }, pdf);
+      el('text', { x: xP(mean) + 6, y: pmT + 14, fill: th.radarXcomText, 'font-size': '10', 'font-family': 'JetBrains Mono', 'font-weight': '700' }, pdf).textContent = 'Mean +4.0 cm';
+    }
+
+    function toggleAutoPulse() {
+      const btn = document.getElementById('btnAutoPulse'), slider = document.getElementById('occSlider');
+      if (pulseTimer) {
+        clearInterval(pulseTimer); pulseTimer = null;
+        btn.innerHTML = '<svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg> Auto-Pulse Occlusion';
+      } else {
+        btn.innerHTML = '<svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg> Stop Auto-Pulse';
+        let dir = 1;
+        pulseTimer = setInterval(() => {
+          let v = parseInt(slider.value, 10) + dir;
+          if (v >= 25) { v = 25; dir = -1; } if (v <= 0) { v = 0; dir = 1; }
+          slider.value = v; updatePhysicsLab(v);
+        }, 125);
+      }
+    }
+
+    function selectMcLatency(m) {
+      activeMcCount = m;
+      [100, 250, 500].forEach(val => {
+        const b = document.getElementById(`mcBtn${val}`);
+        if (b) b.className = val === m
+          ? 'px-3 py-1.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-semibold transition'
+          : 'px-3 py-1.5 rounded-full text-slate-400 hover:text-white border border-transparent font-semibold transition';
+      });
+      renderLatencySection();
+    }
+
+    function renderLatencySection() {
+      const ld = LATENCY_DATA[activeRate], e2eKey = `end_to_end_${activeMcCount}`;
+      const find = (k) => ld.stages.find(s => s.key === k);
+      const e2e = find(e2eKey), immS = find('turn_imm'), cvS = find('cv_kalman');
+      document.getElementById('latParticleTag').textContent = `M = ${activeMcCount}`;
+      document.getElementById('latMeanVal').textContent = `${e2e.mean.toFixed(3)} ms`;
+      document.getElementById('latP95Sub').textContent = `P95: ${e2e.p95.toFixed(3)} ms • Median: ${e2e.med.toFixed(3)} ms`;
+      document.getElementById('latFpsBadge').textContent = activeRate === 'high' ? '120 Hz' : '30.0 Hz';
+      document.getElementById('latHeadroomVal').textContent = e2e.rt;
+      document.getElementById('latBudgetSub').textContent = `Uses ${((e2e.mean / ld.budgetMs) * 100).toFixed(1)}% of ${ld.budgetMs.toFixed(2)} ms/frame budget`;
+      document.getElementById('latThroughputVal').textContent = e2e.hz;
+      document.getElementById('latFramesSub').textContent = `${ld.totalFrames} frames • Pure NumPy CPU`;
+      document.getElementById('tbl4Tag').textContent = `${ld.fpsLabel} • Budget ${ld.budgetMs.toFixed(2)} ms/fr • ${ld.totalFrames} Frames`;
+
+      document.getElementById('table4Body').innerHTML = ld.stages.map(s => {
+        const sel = s.key === e2eKey;
+        const f = (v) => (v < 0.005 ? `${(v * 1000).toFixed(1)} µs` : `${v.toFixed(3)} ms`);
+        return `
+          <tr class="${sel ? 'bg-emerald-500/15 text-emerald-200 font-semibold' : s.m ? 'bg-slate-800/30 text-slate-200' : 'text-slate-300 hover:bg-slate-800/40'}">
+            <td class="py-2 pr-3 font-sans ${sel ? 'text-emerald-300 font-bold' : s.m ? 'text-white font-semibold' : 'text-slate-200'}">${s.label}</td>
+            <td class="py-2 px-2">${f(s.mean)}</td>
+            <td class="py-2 px-2 text-slate-400">${f(s.med)}</td>
+            <td class="py-2 px-2">${f(s.p95)}</td>
+            <td class="py-2 px-2 ${sel ? 'text-cyan-300 font-bold' : ''}">${s.hz}</td>
+            <td class="py-2 pl-2 text-right font-bold ${sel ? 'text-emerald-300' : 'text-slate-200'}">${s.rt}</td>
+          </tr>`;
+      }).join('');
+
+      const th = getSvgTheme(), svg = document.getElementById('figLatencySvg');
+      svg.innerHTML = ''; addGlowDefs(svg);
+      const W = 460, H = 300, mL = 112, mR = 66, mT = 22, mB = 42, xS = (ms) => mL + (ms / 1.4) * (W - mL - mR);
+      [0, 0.35, 0.7, 1.05, 1.4].forEach(t => {
+        el('line', { x1: xS(t), y1: mT, x2: xS(t), y2: H - mB, stroke: th.grid }, svg);
+        el('text', { x: xS(t), y: H - mB + 16, fill: th.axis, 'font-size': '9.5', 'font-family': 'JetBrains Mono', 'text-anchor': 'middle' }, svg).textContent = `${t.toFixed(2)}ms`;
+      });
+      el('text', { x: (mL + W - mR) / 2, y: H - 8, fill: th.label, 'font-size': '10', 'text-anchor': 'middle', 'font-weight': '600' }, svg).textContent = `1-Core Streaming Latency (Budget: ${ld.budgetMs.toFixed(2)} ms ≫ 1.4 ms)`;
+      const bars = [
+        { name: 'CV-Kalman', imm: 0, mc: 0, cv: cvS.mean, total: cvS.mean, rt: cvS.rt, sel: false },
+        { name: 'E2E (M=100)', imm: immS.mean, mc: find('mc_100').mean, cv: 0, total: find('end_to_end_100').mean, rt: find('end_to_end_100').rt, sel: activeMcCount === 100 },
+        { name: 'E2E (M=250)', imm: immS.mean, mc: find('mc_250').mean, cv: 0, total: find('end_to_end_250').mean, rt: find('end_to_end_250').rt, sel: activeMcCount === 250 },
+        { name: 'E2E (M=500)', imm: immS.mean, mc: find('mc_500').mean, cv: 0, total: find('end_to_end_500').mean, rt: find('end_to_end_500').rt, sel: activeMcCount === 500 },
+      ];
+      const rowH = (H - mT - mB) / bars.length, barH = 26;
+      bars.forEach((b, idx) => {
+        const y = mT + idx * rowH + (rowH - barH) / 2;
+        el('text', { x: mL - 10, y: y + barH / 2 + 4, fill: b.sel ? th.barNameHi : th.label, 'font-size': '10.5', 'font-family': 'JetBrains Mono', 'font-weight': b.sel ? '700' : '500', 'text-anchor': 'end' }, svg).textContent = b.name;
+        if (b.cv > 0) el('rect', { x: xS(0), y, width: Math.max(4, xS(b.cv) - xS(0)), height: barH, rx: 5, fill: th.cv, opacity: '0.9' }, svg);
+        else {
+          el('rect', { x: xS(0), y, width: xS(b.imm) - xS(0), height: barH, rx: 4, fill: th.imm, opacity: b.sel ? '0.96' : '0.68', filter: b.sel ? th.glow : '' }, svg);
+          el('rect', { x: xS(b.imm) + 1.5, y, width: Math.max(2, xS(b.imm + b.mc) - xS(b.imm) - 1.5), height: barH, rx: 4, fill: th.spline, opacity: b.sel ? '0.96' : '0.68' }, svg);
+        }
+        el('text', { x: xS(b.total) + 8, y: y + 11, fill: b.sel ? th.bar100Text : th.label, 'font-size': '10', 'font-family': 'JetBrains Mono', 'font-weight': '700' }, svg).textContent = `${b.total.toFixed(2)} ms`;
+        el('text', { x: xS(b.total) + 8, y: y + 23, fill: th.axis, 'font-size': '9', 'font-family': 'JetBrains Mono' }, svg).textContent = b.rt;
+      });
+    }
+
+    function animateHeroCount() {
+      const elNum = document.getElementById('kpiTurns');
+      if (!elNum) return;
+      const start = performance.now();
+      const tick = (now) => {
+        const p = Math.min(1, (now - start) / 1000);
+        elNum.textContent = Math.round((1 - Math.pow(1 - p, 3)) * 1154).toLocaleString();
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+
+    window.addEventListener('scroll', () => {
+      const docH = document.documentElement.scrollHeight - window.innerHeight;
+      document.getElementById('scrollProgress').style.width = `${docH > 0 ? (window.scrollY / docH) * 100 : 0}%`;
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const revealVisible = () => document.querySelectorAll('.reveal').forEach(s => { if (s.getBoundingClientRect().top < window.innerHeight * 1.15) s.classList.add('visible'); });
+      if ('IntersectionObserver' in window) {
+        const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }), { threshold: 0.05 });
+        document.querySelectorAll('.reveal').forEach(s => obs.observe(s));
+      } else {
+        document.querySelectorAll('.reveal').forEach(s => s.classList.add('visible'));
+      }
+      revealVisible();
+
+      let saved = 'dark';
+      try { const s = localStorage.getItem('turn_imm_theme'); if (s === 'light' || s === 'dark') saved = s; } catch (e) {}
+      applyTheme(saved, false);
+      animateHeroCount();
+      setGlobalRate('high');
+      renderProofChart(true);
+      renderFigB1();
+      renderAblationChart();
+      updatePhysicsLab(12);
+    });
+  </script>
+</body>
+</html>
